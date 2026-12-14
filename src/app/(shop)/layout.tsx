@@ -1,7 +1,7 @@
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { GoogleTag } from "@/features/analytics";
+import { GoogleTag, MetaPixel } from "@/features/analytics";
 import { NewsletterPopup } from "@/features/newsletter";
 
 export default function ShopLayout({ children }: LayoutProps<"/">) {
@@ -13,6 +13,7 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       <SiteFooter />
       <NewsletterPopup />
       <GoogleTag />
+      <MetaPixel />
     </>
   );
 }

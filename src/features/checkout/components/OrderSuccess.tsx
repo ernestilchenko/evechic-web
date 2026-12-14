@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 
-import { CustomerReviewsOptIn, reportPurchase } from "@/features/analytics";
+import { CustomerReviewsOptIn, metaPurchase, reportPurchase } from "@/features/analytics";
 import { useSession } from "@/features/auth";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
@@ -109,8 +109,10 @@ export function OrderSuccess({
   const confirmedPaid = order?.payment_status === "paid" ? order : null;
 
   useEffect(() => {
-    if (confirmedPaid && orderNumber !== null)
+    if (confirmedPaid && orderNumber !== null) {
       reportPurchase(orderNumber, confirmedPaid.total, confirmedPaid.items ?? [], fullEmail);
+      metaPurchase(orderNumber, confirmedPaid.total, confirmedPaid.items ?? []);
+    }
   }, [confirmedPaid, orderNumber, fullEmail]);
   const steps: MessageKey[] = [
     awaitingPayment

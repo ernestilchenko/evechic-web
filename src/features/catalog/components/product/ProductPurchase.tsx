@@ -8,7 +8,14 @@ import { Button } from "@/components/ui/Button";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { SizeChip } from "@/components/ui/SizeChip";
 import { routes } from "@/data/routes";
-import { feedItemId, reportAddToCart, reportViewItem, track } from "@/features/analytics";
+import {
+  feedItemId,
+  metaAddToCart,
+  metaViewContent,
+  reportAddToCart,
+  reportViewItem,
+  track,
+} from "@/features/analytics";
 import { useCart } from "@/features/cart";
 import { apiErrorText } from "@/lib/apiMessage";
 import type { Color, ProductVariant } from "@/lib/api/types";
@@ -85,10 +92,9 @@ export function ProductPurchase({
 
   useEffect(() => {
     const shown = variants.filter((variant) => variant.color.id === colorId);
-    reportViewItem(
-      shown.map((variant) => feedItemId(productSku, variant.id)),
-      price,
-    );
+    const ids = shown.map((variant) => feedItemId(productSku, variant.id));
+    reportViewItem(ids, price);
+    metaViewContent(ids, price);
   }, [variants, colorId, productSku, price]);
 
   const add = async (checkout: boolean) => {
@@ -101,6 +107,7 @@ export function ProductPurchase({
       await addItem.mutateAsync({ variantId: selectedVariant.id });
       track("add_to_cart", { productId });
       reportAddToCart(feedItemId(productSku, selectedVariant.id), price);
+      metaAddToCart(feedItemId(productSku, selectedVariant.id), price);
       if (checkout) {
         setRedirecting(true);
         router.push(routes.checkout);

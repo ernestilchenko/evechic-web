@@ -1,0 +1,81 @@
+import { siteConfig } from "@/data/site";
+
+import { feedItemId, type PurchasedItem } from "./googleAds";
+
+type Fbq = ((...args: unknown[]) => void) & { queue?: unknown[][]; loaded?: boolean; version?: string };
+type PixelWindow = Window & { fbq?: Fbq; _fbq?: Fbq };
+
+const REPORTED_PREFIX = "evechic:meta-purchase:";
+
+function pixelId(): string {
+  return siteConfig.metaPixelId;
+}
+
+function fbq(): Fbq | null {
+  if (typeof window === "undefined" || !pixelId()) return null;
+  const pixelWindow = window as PixelWindow;
+  if (!pixelWindow.fbq) {
+    const queue: Fbq = function (...args: unknown[]) {
+      queue.queue?.push(args);
+    };
+    queue.queue = [];
+    queue.loaded = true;
+    queue.version = "2.0";
+    pixelWindow.fbq = queue;
+    pixelWindow._fbq = queue;
+    queue("init", pixelId());
+  }
+  return pixelWindow.fbq;
+}
+
+export function metaPageView() {
+  fbq()?.("track", "PageView");
+}
+
+export function metaViewContent(ids: string[], price: string | number) {
+  if (ids.length === 0) return;
+  fbq()?.("track", "ViewContent", {
+    content_ids: ids,
+    content_type: "product",
+    value: Number(price),
+    currency: "UAH",
+  });
+}
+
+export function metaAddToCart(id: string, price: string | number) {
+  fbq()?.("track", "AddToCart", {
+    content_ids: [id],
+    content_type: "product",
+    value: Number(price),
+    currency: "UAH",
+  });
+}
+
+export function metaPurchase(orderNumber: number, total: string | number, items: PurchasedItem[] = []) {
+  const track = fbq();
+  if (!track) return;
+  const key = `${REPORTED_PREFIX}${orderNumber}`;
+  try {
+    if (window.localStorage.getItem(key)) return;
+    window.localStorage.setItem(key, "1");
+  } catch {}
+  const contents = items
+    .filter((item) => item.variant_id !== null)
+    .map((item) => ({
+      id: feedItemId(item.sku, item.variant_id as number),
+      quantity: item.quantity,
+      item_price: Number(item.unit_price),
+    }));
+  track(
+    "track",
+    "Purchase",
+    {
+      content_ids: contents.map((content) => content.id),
+      contents,
+      content_type: "product",
+      value: Number(total),
+      currency: "UAH",
+    },
+    { eventID: `purchase-${orderNumber}` },
+  );
+}
