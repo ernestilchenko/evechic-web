@@ -36,6 +36,17 @@ function fbq(): Fbq | null {
   return pixelWindow.fbq;
 }
 
+const SCRIPT_ID = "meta-pixel";
+
+export function loadMetaPixel() {
+  if (!fbq() || document.getElementById(SCRIPT_ID)) return;
+  const script = document.createElement("script");
+  script.id = SCRIPT_ID;
+  script.async = true;
+  script.src = "https://connect.facebook.net/en_US/fbevents.js";
+  document.head.appendChild(script);
+}
+
 export function metaPageView() {
   fbq()?.("track", "PageView");
 }
