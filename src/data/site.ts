@@ -21,7 +21,7 @@ export const siteConfig = {
   googleMerchantId: 5904473491,
   googleMerchantTagId: "GTM-PJ5ZXFQJ",
   googleClientId: "589403387980-8f8c6thnghlr33d260putgjhsmqsa3ua.apps.googleusercontent.com",
-  metaPixelId: "966414636409713",
+  metaPixelId: "2061815101171873",
   googleAds: { tagId: "AW-18575251017", purchaseLabel: "AW-18575251017/OhtHCLes87gdEMmsr5lF" },
   freeDeliveryMinItems: 5,
   returnDays: 14,
