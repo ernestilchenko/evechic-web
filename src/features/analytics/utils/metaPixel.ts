@@ -2,7 +2,13 @@ import { siteConfig } from "@/data/site";
 
 import { feedItemId, type PurchasedItem } from "./googleAds";
 
-type Fbq = ((...args: unknown[]) => void) & { queue?: unknown[][]; loaded?: boolean; version?: string };
+type Fbq = ((...args: unknown[]) => void) & {
+  callMethod?: (...args: unknown[]) => void;
+  queue?: unknown[][];
+  push?: Fbq;
+  loaded?: boolean;
+  version?: string;
+};
 type PixelWindow = Window & { fbq?: Fbq; _fbq?: Fbq };
 
 const REPORTED_PREFIX = "evechic:meta-purchase:";
@@ -16,8 +22,10 @@ function fbq(): Fbq | null {
   const pixelWindow = window as PixelWindow;
   if (!pixelWindow.fbq) {
     const queue: Fbq = function (...args: unknown[]) {
-      queue.queue?.push(args);
+      if (queue.callMethod) queue.callMethod(...args);
+      else queue.queue?.push(args);
     };
+    queue.push = queue;
     queue.queue = [];
     queue.loaded = true;
     queue.version = "2.0";
