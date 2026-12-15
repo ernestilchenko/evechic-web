@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api/client";
 
 export function subscribeToNewsletter(email: string) {
-  return apiFetch<{ email: string; welcome_promo_sent: boolean }>("newsletter/subscribe/", {
+  return apiFetch<{ email: string; subscribed: boolean; welcome_promo_sent: boolean }>("newsletter/subscribe/", {
     method: "POST",
     body: { email },
   });

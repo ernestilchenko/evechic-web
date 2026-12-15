@@ -34,7 +34,7 @@ export function NewsletterForm({ tone = "light", onDone }: { tone?: "light" | "d
         className={cn("text-[12.5px] leading-relaxed", tone === "dark" ? "text-cream" : "text-success")}
         role="status"
       >
-        {subscribe.data.welcome_promo_sent ? t("newsletter.done") : t("newsletter.already")}
+        {subscribe.data.subscribed ? t("newsletter.done") : t("newsletter.already")}
       </p>
     );
   }

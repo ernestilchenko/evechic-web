@@ -99,7 +99,6 @@ export function OnboardingForm() {
           label={t("auth.welcome.newsletter")}
           className="pt-1 text-[12.5px]"
         />
-        <p className="bg-sand text-muted px-[18px] py-4 text-xs leading-[1.65]">{t("auth.welcome.promo")}</p>
         <p role="alert" className="text-sale text-[12.5px] empty:hidden">
           {mutation.isError ? t("auth.welcome.errorGeneric") : null}
         </p>
