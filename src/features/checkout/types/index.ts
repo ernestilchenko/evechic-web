@@ -41,4 +41,5 @@ export type LastOrder = {
   skip_confirmation_call: boolean;
   payment_started: boolean;
   access_token?: string;
+  prepayment?: string;
 };

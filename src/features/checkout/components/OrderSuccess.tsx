@@ -22,8 +22,20 @@ const subscribe = () => () => {};
 
 const AWAITING_POLL_MS = 5000;
 
-function awaitingOnline(method: string | null | undefined, status: string | null | undefined) {
-  return (method === "card" || method === "parts") && status === "pending";
+type PaymentState = {
+  payment_method?: string | null;
+  payment_status?: string | null;
+  prepayment?: string;
+  prepaid?: boolean;
+};
+
+function prepaymentDue(order: PaymentState | null | undefined) {
+  return order?.payment_method === "cod" && Number(order.prepayment ?? 0) > 0 && !order.prepaid;
+}
+
+function awaitingOnline(order: PaymentState | null | undefined) {
+  if (order?.payment_method === "cod") return prepaymentDue(order) && order.payment_status !== "failed";
+  return (order?.payment_method === "card" || order?.payment_method === "parts") && order.payment_status === "pending";
 }
 
 export function OrderSuccess({
@@ -43,10 +55,7 @@ export function OrderSuccess({
     queryFn: () => fetchPublicOrderStatus(orderNumber ?? 0, token ?? ""),
     enabled: orderNumber !== null && Boolean(token),
     retry: false,
-    refetchInterval: (query) =>
-      awaitingOnline(query.state.data?.payment_method, query.state.data?.payment_status)
-        ? AWAITING_POLL_MS
-        : false,
+    refetchInterval: (query) => (awaitingOnline(query.state.data) ? AWAITING_POLL_MS : false),
   });
 
   const orderQuery = useQuery({
@@ -54,11 +63,7 @@ export function OrderSuccess({
     queryFn: () => fetchAccountOrder(orderNumber ?? 0),
     enabled: isAuthenticated && orderNumber !== null && !token,
     retry: false,
-    refetchInterval: (query) =>
-      (query.state.data?.payment_method === "card" || query.state.data?.payment_method === "parts") &&
-      query.state.data.payment_status === "pending"
-        ? 5000
-        : false,
+    refetchInterval: (query) => (awaitingOnline(query.state.data) ? AWAITING_POLL_MS : false),
   });
   const order = publicQuery.data ?? orderQuery.data ?? null;
 
@@ -78,9 +83,18 @@ export function OrderSuccess({
   const paymentStatus = order?.payment_status ?? lastOrder?.payment_status ?? null;
   const skipCall = order?.skip_confirmation_call ?? lastOrder?.skip_confirmation_call ?? false;
   const paymentNotStarted = !order && lastOrder?.payment_method === "card" && !lastOrder.payment_started;
+  const prepayment = Number(order?.prepayment ?? lastOrder?.prepayment ?? 0);
+  const isPrepaymentOrder = paymentMethod === "cod" && prepayment > 0;
+  const prepaid = order?.prepaid ?? false;
+  const prepaymentAmounts = {
+    prepayment: formatPrice(prepayment),
+    rest: formatPrice(Math.max(0, Number(total ?? 0) - prepayment)),
+  };
 
   let paymentKey: MessageKey | null = null;
-  if (paymentMethod === "card") {
+  if (isPrepaymentOrder) {
+    paymentKey = prepaid ? "checkout.success.prepaymentPaid" : "checkout.success.prepaymentPending";
+  } else if (paymentMethod === "card") {
     if (paymentStatus === "paid") paymentKey = "checkout.success.paymentPaid";
     else if (paymentStatus === "failed") paymentKey = "checkout.success.paymentFailed";
     else if (paymentNotStarted) paymentKey = "checkout.success.paymentNotStarted";
@@ -97,16 +111,16 @@ export function OrderSuccess({
       : isAuthenticated &&
         orderQuery.data !== undefined &&
         (order.payment_method === "card" ||
+          prepaymentDue(order) ||
           (order.payment_method === "parts" && order.payment_status === "failed")) &&
         order.payment_status !== "paid" &&
         orderQuery.data.status !== "cancelled");
   const awaitingPayment =
-    (paymentMethod === "card" || paymentMethod === "parts") &&
-    paymentStatus !== "paid" &&
-    Number(total ?? 0) > 0;
+    (isPrepaymentOrder && !prepaid) ||
+    ((paymentMethod === "card" || paymentMethod === "parts") && paymentStatus !== "paid" && Number(total ?? 0) > 0);
 
   const isPaid = paymentStatus === "paid";
-  const confirmedPaid = order?.payment_status === "paid" ? order : null;
+  const confirmedPaid = order?.payment_status === "paid" || (isPrepaymentOrder && prepaid) ? order : null;
 
   useEffect(() => {
     if (confirmedPaid && orderNumber !== null) {
@@ -147,11 +161,14 @@ export function OrderSuccess({
           <p className="text-muted max-w-xl text-[14px] leading-[1.75]">
             {awaitingPayment
               ? t(
-                  paymentMethod === "parts"
-                    ? "checkout.success.leadAwaitingParts"
-                    : "checkout.success.leadAwaiting",
+                  isPrepaymentOrder
+                    ? "checkout.success.leadAwaitingPrepayment"
+                    : paymentMethod === "parts"
+                      ? "checkout.success.leadAwaitingParts"
+                      : "checkout.success.leadAwaiting",
                   {
                     email: email ?? "",
+                    ...prepaymentAmounts,
                   },
                 )
               : email
@@ -167,8 +184,8 @@ export function OrderSuccess({
           ) : null}
           <div aria-live="polite" className="flex flex-col items-start gap-4 empty:hidden">
             {paymentKey ? (
-              <p className={paymentStatus === "paid" ? "text-success text-[13px]" : "text-[13px]"}>
-                {t(paymentKey)}
+              <p className={paymentStatus === "paid" || prepaid ? "text-success text-[13px]" : "text-[13px]"}>
+                {t(paymentKey, prepaymentAmounts)}
               </p>
             ) : null}
             {pay.error ? (
@@ -185,7 +202,9 @@ export function OrderSuccess({
                   ? t("checkout.success.paying")
                   : paymentMethod === "parts"
                     ? t("checkout.success.resendParts")
-                    : t("checkout.success.pay")}
+                    : isPrepaymentOrder
+                      ? t("checkout.success.payPrepayment")
+                      : t("checkout.success.pay")}
               </Button>
             ) : null}
             <ButtonLink href={routes.catalog} variant={canPay ? "outline" : "primary"}>

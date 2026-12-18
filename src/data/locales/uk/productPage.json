@@ -21,6 +21,7 @@
   "sizeUnavailable": "{size} — немає в наявності",
   "actions": {
     "addToCart": "Додати в кошик",
+    "inCart": "В кошику ✓ · Перейти",
     "adding": "Додаємо…",
     "buyNow": "Купити в 1 клік",
     "goToCart": "Перейти в кошик"

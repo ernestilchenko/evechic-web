@@ -126,6 +126,7 @@
     "cancelConfirm": "Скасувати замовлення № {number}?",
     "cancelling": "Скасовуємо…",
     "pay": "Оплатити карткою",
+    "payPrepayment": "Оплатити передоплату {amount}",
     "paying": "Переходимо до оплати…",
     "returnRequest": "Оформити повернення",
     "returnDeadline": "Повернення можливе до {date}",

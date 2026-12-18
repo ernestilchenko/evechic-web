@@ -14,6 +14,7 @@ export function rememberLastOrder(order: CheckoutResult) {
     skip_confirmation_call: order.skip_confirmation_call,
     payment_started: Boolean(order.payment_url),
     access_token: order.access_token,
+    prepayment: order.prepayment,
   };
   try {
     window.sessionStorage.setItem(LAST_ORDER_STORAGE_KEY, JSON.stringify(value));

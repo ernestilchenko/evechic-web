@@ -67,6 +67,7 @@ function toPayload(values: CheckoutValues, useBonuses: boolean): CheckoutRequest
     comment: values.comment.trim(),
     skip_confirmation_call: values.skip_confirmation_call,
     use_bonuses: useBonuses,
+    source: "site",
   };
 }
 

@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { OrderDetail } from "@/lib/api/types";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
 import { accountQueryKeys } from "../constants/account";
@@ -60,12 +60,14 @@ export function OrderActions({ order }: { order: OrderDetail }) {
     onError,
   });
 
+  const prepaymentDue = order.payment_method === "cod" && Number(order.prepayment) > 0 && !order.prepaid;
   const canPay =
-    ((order.payment_method === "card" && order.payment_status === "pending") ||
-      order.payment_status === "failed") &&
-    (order.payment_method === "card" || order.payment_method === "parts") &&
     order.status !== "cancelled" &&
-    Number(order.total) > 0;
+    Number(order.total) > 0 &&
+    (prepaymentDue ||
+      (((order.payment_method === "card" && order.payment_status === "pending") ||
+        order.payment_status === "failed") &&
+        (order.payment_method === "card" || order.payment_method === "parts")));
 
   return (
     <section aria-labelledby="order-actions-title" className="flex flex-col gap-3">
@@ -84,7 +86,9 @@ export function OrderActions({ order }: { order: OrderDetail }) {
               ? t("account.order.paying")
               : order.payment_method === "parts"
                 ? t("account.order.payParts")
-                : t("account.order.pay")}
+                : prepaymentDue
+                  ? t("account.order.payPrepayment", { amount: formatPrice(order.prepayment) })
+                  : t("account.order.pay")}
           </button>
         ) : null}
         <RepeatOrderButton number={order.number} onError={(text) => setMessage({ tone: "error", text })} />

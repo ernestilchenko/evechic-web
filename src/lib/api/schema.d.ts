@@ -2651,6 +2651,9 @@ export interface components {
             readonly return_instructions: components["schemas"]["ReturnInstructions"] | null;
             readonly payment_method: components["schemas"]["PaymentMethodEnum"];
             readonly payment_status: components["schemas"]["PaymentStatusEnum"];
+            /** Format: decimal */
+            readonly prepayment: string;
+            readonly prepaid: boolean;
             readonly comment: string;
             readonly skip_confirmation_call: boolean;
             readonly items: components["schemas"]["OrderItem"][];
@@ -3046,6 +3049,8 @@ export interface components {
             address_id?: number | null;
             /** @default false */
             use_bonuses: boolean;
+            /** @default site */
+            source: components["schemas"]["SourceEnum"];
         };
         CheckoutResult: {
             readonly number: number;
@@ -3076,6 +3081,9 @@ export interface components {
             readonly return_instructions: components["schemas"]["ReturnInstructions"] | null;
             readonly payment_method: components["schemas"]["PaymentMethodEnum"];
             readonly payment_status: components["schemas"]["PaymentStatusEnum"];
+            /** Format: decimal */
+            readonly prepayment: string;
+            readonly prepaid: boolean;
             readonly comment: string;
             readonly skip_confirmation_call: boolean;
             readonly items: components["schemas"]["OrderItem"][];
@@ -3553,6 +3561,9 @@ export interface components {
             readonly return_instructions: components["schemas"]["ReturnInstructions"] | null;
             readonly payment_method: components["schemas"]["PaymentMethodEnum"];
             readonly payment_status: components["schemas"]["PaymentStatusEnum"];
+            /** Format: decimal */
+            readonly prepayment: string;
+            readonly prepaid: boolean;
             readonly comment: string;
             readonly skip_confirmation_call: boolean;
             readonly items: components["schemas"]["OrderItem"][];
@@ -3843,6 +3854,8 @@ export interface components {
         PaymentMethodEnum: "card" | "cod" | "parts";
         PaymentOptions: {
             cod: boolean;
+            /** Format: decimal */
+            cod_prepayment: string;
             parts: components["schemas"]["PartsOptions"];
         };
         /**
@@ -4077,6 +4090,9 @@ export interface components {
             readonly payment_status: components["schemas"]["PaymentStatusEnum"];
             /** Format: decimal */
             readonly total: string;
+            /** Format: decimal */
+            readonly prepayment: string;
+            readonly prepaid: boolean;
             readonly delivery_method: components["schemas"]["DeliveryMethodEnum"];
             readonly email: string;
             readonly skip_confirmation_call: boolean;
@@ -4208,6 +4224,12 @@ export interface components {
             /** Format: decimal */
             revenue: string;
         };
+        /**
+         * @description * `site` - site
+         *     * `telegram` - telegram
+         * @enum {string}
+         */
+        SourceEnum: "site" | "telegram";
         /**
          * @description * `active` - Active
          *     * `scheduled` - Scheduled

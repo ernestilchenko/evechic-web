@@ -71,7 +71,7 @@ export function ProductPurchase({
   favorite,
 }: ProductPurchaseProps) {
   const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem, cart } = useCart();
   const sizeLabelId = useId();
   const colors = useMemo(() => uniqueColors(variants), [variants]);
   const groups = useMemo(() => colorGroups(colors), [colors]);
@@ -87,6 +87,7 @@ export function ProductPurchase({
     .map((value) => colorVariants.find((variant) => variant.size === value))
     .filter((variant): variant is ProductVariant => Boolean(variant));
   const selectedVariant = sizeVariants.find((variant) => variant.size === size) ?? null;
+  const inCart = Boolean(selectedVariant && cart?.items.some((item) => item.variant_id === selectedVariant.id));
   const soldOut = !variants.some((variant) => variant.stock > 0);
   const busy = addItem.isPending || redirecting;
 
@@ -103,6 +104,11 @@ export function ProductPurchase({
       return;
     }
     setFeedback(null);
+    if (inCart) {
+      setRedirecting(true);
+      router.push(checkout ? routes.checkout : routes.cart);
+      return;
+    }
     try {
       await addItem.mutateAsync({ variantId: selectedVariant.id });
       track("add_to_cart", { productId });
@@ -217,7 +223,9 @@ export function ProductPurchase({
         >
           {addItem.isPending && !redirecting
             ? t("productPage.actions.adding")
-            : t("productPage.actions.addToCart")}
+            : inCart
+              ? t("productPage.actions.inCart")
+              : t("productPage.actions.addToCart")}
         </Button>
         <div className="flex gap-3 sm:flex-1">
           <Button
