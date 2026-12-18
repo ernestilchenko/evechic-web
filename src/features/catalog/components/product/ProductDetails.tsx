@@ -16,6 +16,7 @@ import { formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { breadcrumbJsonLd } from "@/lib/structuredData";
 import { NovaPoshtaLogo, PaymentLogos } from "@/components/ui/BrandLogos";
+import { CustomerReviews } from "@/features/testimonials";
 
 import { getProduct } from "../../services/catalogService";
 import { productDescription, productImages } from "../../utils/productText";
@@ -186,6 +187,7 @@ export async function ProductDetails({ params, renderFavorite, renderReviews }: 
       <Suspense fallback={null}>
         <PairedProducts slug={product.slug} />
       </Suspense>
+      <CustomerReviews />
       {renderReviews ? renderReviews(product) : null}
       <Suspense fallback={null}>
         <SimilarProducts slug={product.slug} categorySlug={category.slug} />

@@ -1,4 +1,5 @@
 import { getHomeContent } from "@/features/content";
+import { CustomerReviews } from "@/features/testimonials";
 
 import { BenefitsSection } from "./BenefitsSection";
 import { DeliveryBanner } from "./DeliveryBanner";
@@ -15,6 +16,7 @@ export async function HomeContent() {
     <>
       {content.hero ? <HeroSection banner={content.hero} /> : null}
       <NewArrivals />
+      <CustomerReviews />
       <PaymentBanner />
       <DeliveryBanner />
       <GiftCardBanner />

@@ -28,6 +28,7 @@ import contacts from "./contacts.json";
 import contentPages from "./contentPages.json";
 import delivery from "./delivery.json";
 import newsletter from "./newsletter.json";
+import testimonials from "./testimonials.json";
 import giftCards from "./giftCards.json";
 
 export const messages = {
@@ -41,6 +42,7 @@ export const messages = {
   contentPages,
   delivery,
   newsletter,
+  testimonials,
   giftCards,
   account,
   admin,
