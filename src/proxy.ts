@@ -55,7 +55,20 @@ function redirectToLogin(request: NextRequest) {
   return NextResponse.redirect(loginUrl);
 }
 
+function canonicalRedirect(request: NextRequest) {
+  const canonical = new URL(env.siteUrl);
+  const host = (request.headers.get("host") ?? "").toLowerCase();
+  const insecure = (request.headers.get("cf-visitor") ?? "").includes('"http"');
+  const isWww = host === `www.${canonical.host}`;
+  if (!isWww && !(insecure && host === canonical.host)) return null;
+  const { pathname, search } = request.nextUrl;
+  return NextResponse.redirect(new URL(`${pathname}${search}`, canonical.origin), 301);
+}
+
 export async function proxy(request: NextRequest) {
+  const redirect = canonicalRedirect(request);
+  if (redirect) return redirect;
+
   const { pathname } = request.nextUrl;
 
   if (protectedPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
@@ -73,5 +86,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/welcome", "/admin/:path*", "/product/:slug", "/catalog/:slug"],
+  matcher: ["/((?!_next/|api/|favicon|.*\\.[a-z0-9]+$).*)"],
 };

@@ -22,7 +22,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl(routes.home), changeFrequency: "daily", priority: 1 },
     { url: absoluteUrl(routes.catalog), changeFrequency: "daily", priority: 0.9 },
     { url: absoluteUrl(routes.newArrivals), changeFrequency: "daily", priority: 0.8 },
-    { url: absoluteUrl(routes.sale), changeFrequency: "daily", priority: 0.8 },
     { url: absoluteUrl(routes.christeningDresses), changeFrequency: "weekly", priority: 0.7 },
     ...[
       routes.giftCards,
@@ -56,6 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
     ...products.map((product) => ({
       url: absoluteUrl(routes.product(product.slug)),
+      lastModified: product.updated_at,
       changeFrequency: "weekly" as const,
       priority: 0.7,
       ...(product.main_image ? { images: [product.main_image] } : {}),

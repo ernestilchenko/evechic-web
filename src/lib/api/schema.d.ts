@@ -3914,6 +3914,8 @@ export interface components {
             readonly sizes: string[];
             readonly colors: components["schemas"]["Color"][];
             readonly in_stock: boolean;
+            /** Format: date-time */
+            readonly updated_at: string;
         };
         ProductCategory: {
             readonly id: number;
@@ -3937,6 +3939,8 @@ export interface components {
             readonly sizes: string[];
             readonly colors: components["schemas"]["Color"][];
             readonly in_stock: boolean;
+            /** Format: date-time */
+            readonly updated_at: string;
             readonly sku: string;
             readonly search_title: string;
             readonly description: string;
