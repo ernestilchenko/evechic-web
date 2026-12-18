@@ -129,6 +129,7 @@ export async function ProductDetails({ params, renderFavorite, renderReviews }: 
 
               <ProductPurchase
                 productId={product.id}
+                productName={product.name}
                 productSlug={product.slug}
                 productSku={product.sku}
                 price={product.price}

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { SizeChip } from "@/components/ui/SizeChip";
 import { routes } from "@/data/routes";
+import { siteConfig } from "@/data/site";
 import {
   feedItemId,
   metaAddToCart,
@@ -19,6 +20,7 @@ import {
 import { useCart } from "@/features/cart";
 import { apiErrorText } from "@/lib/apiMessage";
 import type { Color, ProductVariant } from "@/lib/api/types";
+import { formatPrice } from "@/lib/format";
 import { t, type MessageKey } from "@/lib/i18n";
 
 import { NotifyStock } from "./NotifyStock";
@@ -26,6 +28,7 @@ import { useProductColor } from "./ProductColorContext";
 
 type ProductPurchaseProps = {
   productId: number;
+  productName: string;
   productSlug: string;
   productSku: string;
   price: string;
@@ -62,6 +65,7 @@ function colorGroups(colors: Color[]) {
 
 export function ProductPurchase({
   productId,
+  productName,
   productSlug,
   productSku,
   price,
@@ -79,6 +83,20 @@ export function ProductPurchase({
   const [size, setSize] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [redirecting, setRedirecting] = useState(false);
+  const [showBar, setShowBar] = useState(false);
+  const [contactHint, setContactHint] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const sizesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = actionsRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const selectedColor = colors.find((color) => color.id === colorId) ?? null;
   const colorVariants = variants.filter((variant) => variant.color.id === colorId);
@@ -98,9 +116,29 @@ export function ProductPurchase({
     metaViewContent(ids, price);
   }, [variants, colorId, productSku, price]);
 
+  const askInDirect = () => {
+    const details = [selectedColor?.name, selectedVariant?.size].filter(Boolean).join(", ");
+    const text = t("productPage.contact.message", {
+      name: productName,
+      details: details ? ` (${details})` : "",
+      url: `${window.location.origin}${routes.product(productSlug)}`,
+    });
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setContactHint(true);
+    window.open(siteConfig.socials.instagramDirect, "_blank", "noopener");
+  };
+
+  const addLabel =
+    addItem.isPending && !redirecting
+      ? t("productPage.actions.adding")
+      : inCart
+        ? t("productPage.actions.inCart")
+        : t("productPage.actions.addToCart");
+
   const add = async (checkout: boolean) => {
     if (!selectedVariant || selectedVariant.stock <= 0) {
       setFeedback({ tone: "error", text: t("productPage.messages.selectSize") });
+      sizesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     setFeedback(null);
@@ -169,7 +207,7 @@ export function ProductPurchase({
       ) : null}
 
       {sizeVariants.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div ref={sizesRef} className="flex flex-col gap-3">
           <div className="flex items-baseline">
             <p
               id={sizeLabelId}
@@ -214,18 +252,14 @@ export function ProductPurchase({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+      <div ref={actionsRef} className="flex flex-col gap-3 pt-2 sm:flex-row">
         <Button
           className="h-[58px] w-full py-0 sm:w-auto sm:flex-1"
           onClick={() => add(false)}
           disabled={soldOut || busy}
           aria-describedby="purchase-feedback"
         >
-          {addItem.isPending && !redirecting
-            ? t("productPage.actions.adding")
-            : inCart
-              ? t("productPage.actions.inCart")
-              : t("productPage.actions.addToCart")}
+          {addLabel}
         </Button>
         <div className="flex gap-3 sm:flex-1">
           <Button
@@ -255,6 +289,30 @@ export function ProductPurchase({
           </p>
         ) : null}
       </div>
+      <p className="text-muted -mt-3 text-[12.5px]">
+        {t("productPage.contact.question")}{" "}
+        <button type="button" onClick={askInDirect} className="text-ink underline underline-offset-2">
+          Instagram
+        </button>
+        {" · "}
+        <a
+          href={siteConfig.socials.telegram}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-ink underline underline-offset-2"
+        >
+          Telegram
+        </a>
+        {contactHint ? <span className="block pt-1">{t("productPage.contact.copied")}</span> : null}
+      </p>
+      {showBar && !soldOut ? (
+        <div className="bg-cream border-line fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
+          <p className="text-[17px] font-semibold whitespace-nowrap">{formatPrice(price)}</p>
+          <Button className="h-12 flex-1 py-0" onClick={() => add(false)} disabled={busy}>
+            {addLabel}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

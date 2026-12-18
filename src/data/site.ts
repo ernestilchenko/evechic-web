@@ -14,6 +14,7 @@ export const siteConfig = {
   instagramHandle: "@evechic_store",
   socials: {
     instagram: "https://www.instagram.com/evechic_store/",
+    instagramDirect: "https://ig.me/m/evechic_store",
     telegram: "https://t.me/evechic_store",
     tiktok: "https://www.tiktok.com/@evechic_store",
   },

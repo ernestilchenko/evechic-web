@@ -9,7 +9,6 @@ export const mainNavigation: NavItem[] = [
   { href: routes.catalog, labelKey: "layout.nav.clothing" },
   { href: routes.category("outerwear"), labelKey: "layout.nav.outerwear" },
   { href: routes.category("dresses"), labelKey: "layout.nav.dresses" },
-  { href: routes.sale, labelKey: "layout.nav.sale", accent: true },
 ];
 
 export const footerShopLinks: NavItem[] = [
