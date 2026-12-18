@@ -133,6 +133,37 @@ function OrderItems({ order }: { order: AdminOrder }) {
   );
 }
 
+function OrderAttribution({ attribution }: { attribution: AdminOrder["attribution"] }) {
+  if (!attribution) return null;
+  const paid = attribution.paid_channel;
+  return (
+    <Panel title={t("adminOrders.detail.attribution")} titleId="order-attribution">
+      <dl className="grid grid-cols-1 gap-3 text-[12.5px] sm:grid-cols-2">
+        <div className="flex flex-col gap-1">
+          <dt className="text-muted">{t("adminOrders.detail.attributionPaid")}</dt>
+          <dd className={paid ? "font-semibold" : undefined}>
+            {paid === "google_ads"
+              ? t("adminOrders.detail.paidGoogle")
+              : paid === "meta_ads"
+                ? t("adminOrders.detail.paidMeta", { campaign: attribution.paid_campaign || "—" })
+                : t("adminOrders.detail.paidNone")}
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1">
+          <dt className="text-muted">{t("adminOrders.detail.attributionVisit")}</dt>
+          <dd>
+            {attribution.source} · {attribution.landing_path || "/"}
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1">
+          <dt className="text-muted">{t("adminOrders.detail.attributionVisits")}</dt>
+          <dd>{attribution.visits}</dd>
+        </div>
+      </dl>
+    </Panel>
+  );
+}
+
 export function OrderDetail({ number }: { number: number }) {
   const { data: order, error, isLoading, refetch } = useOrder(number);
   const statusFlow = useStatusFlow();
@@ -208,9 +239,18 @@ export function OrderDetail({ number }: { number: number }) {
                   </dd>
                 </div>
               </dl>
+              {order.payment_method === "cod" && Number(order.prepayment) > 0 ? (
+                <p className="text-[12.5px]">
+                  {t(order.prepaid ? "adminOrders.detail.prepaid" : "adminOrders.detail.prepaymentDue", {
+                    amount: formatPrice(order.prepayment),
+                    rest: formatPrice(Number(order.total) - Number(order.prepayment)),
+                  })}
+                </p>
+              ) : null}
               <OrderInvoices invoices={order.invoices} />
               <OrderReceipts receipts={order.fiscal_receipts} />
             </Panel>
+            <OrderAttribution attribution={order.attribution} />
           </div>
           <div className="flex min-w-0 flex-col gap-4">
             {order.user_id ? (

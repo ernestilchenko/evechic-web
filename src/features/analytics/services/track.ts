@@ -24,6 +24,10 @@ export function track(kind: TrackKind, options: { productId?: number } = {}) {
         const value = params.get(key);
         if (value) body[key] = value;
       });
+      const gclid = params.get("gclid") ?? params.get("gbraid") ?? params.get("wbraid");
+      if (gclid) body.gclid = gclid;
+      const fbclid = params.get("fbclid");
+      if (fbclid) body.fbclid = fbclid;
     }
     void fetch(`${PROXY_BASE_URL}/analytics/collect`, {
       method: "POST",

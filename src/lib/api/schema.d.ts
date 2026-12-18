@@ -2671,6 +2671,7 @@ export interface components {
             readonly can_cancel: boolean;
             readonly can_return: boolean;
             readonly return_deadline: string | null;
+            readonly attribution: components["schemas"]["OrderAttribution"] | null;
             readonly user_id: number | null;
             readonly manager_note: string;
             readonly admin_delivery_summary: string;
@@ -3136,6 +3137,10 @@ export interface components {
             utm_medium: string;
             /** @default  */
             utm_campaign: string;
+            /** @default  */
+            gclid: string;
+            /** @default  */
+            fbclid: string;
             product_id?: number | null;
         };
         Color: {
@@ -3531,6 +3536,17 @@ export interface components {
             preferred_size?: string;
             /** @default false */
             marketing_consent: boolean;
+        };
+        OrderAttribution: {
+            source: string;
+            landing_path: string;
+            utm_campaign: string;
+            /** @description google_ads, meta_ads or empty when no paid click in 30 days. */
+            paid_channel: string;
+            paid_campaign: string;
+            /** Format: date-time */
+            paid_at: string | null;
+            visits: number;
         };
         OrderDetail: {
             readonly number: number;
