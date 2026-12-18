@@ -29,7 +29,7 @@ export function CustomerReviews() {
         {customerReviews.map((review, index) => (
           <li
             key={index}
-            className="bg-sand flex w-[78%] shrink-0 snap-start flex-col gap-3 p-6 sm:w-[46%] lg:w-auto"
+            className="bg-sand flex w-[78%] shrink-0 snap-start flex-col gap-3 p-6 sm:w-[46%] lg:w-auto lg:[&:nth-child(n+7)]:hidden"
           >
             <p className="text-gold text-[15px] tracking-[0.15em]" aria-label={t("testimonials.rating")}>
               {STARS}
