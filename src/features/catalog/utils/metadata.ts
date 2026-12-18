@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { categorySeo } from "@/data/categorySeo";
 import { routes } from "@/data/routes";
 import { formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -40,9 +41,10 @@ export async function buildCategoryMetadata(
   const { category: slug } = await params;
   const category = findCategory(await getCategories(), slug);
   if (!category) notFound();
+  const seo = categorySeo[category.slug];
   return buildListingMetadata({
-    title: t("catalog.meta.categoryTitle", { name: category.name }),
-    description: t("catalog.meta.categoryDescription", { name: category.name }),
+    title: seo?.title ?? t("catalog.meta.categoryTitle", { name: category.name }),
+    description: seo?.description ?? t("catalog.meta.categoryDescription", { name: category.name }),
     path: routes.category(category.slug),
     searchParams,
     noIndex: category.products_count === 0,
