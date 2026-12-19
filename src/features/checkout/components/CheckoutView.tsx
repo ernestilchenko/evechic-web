@@ -138,6 +138,7 @@ export function CheckoutView() {
         <CheckoutSummary
           cart={cart}
           deliveryMethod={form.values.delivery_method}
+          paymentMethod={form.values.payment_method}
           cityRef={form.values.city_ref}
           bonusesSpent={bonusesSpent}
           isSubmitting={form.isSubmitting}

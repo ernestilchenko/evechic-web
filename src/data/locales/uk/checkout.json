@@ -93,6 +93,7 @@
     "itemMeta": "{color} · {size} · {quantity} шт",
     "total": "До сплати",
     "submit": "Підтвердити замовлення",
+    "submitWithPrepayment": "Підтвердити і внести {prepayment}",
     "submitting": "Оформлюємо…",
     "redirecting": "Переходимо до оплати…",
     "legal": "Натискаючи кнопку, ви погоджуєтесь з умовами {offer} та {privacy}.",

@@ -4,10 +4,11 @@ import Link from "next/link";
 
 import { SummaryRow } from "@/features/cart";
 import { useDeliveryPrice } from "@/features/delivery";
+import { usePaymentOptions } from "@/features/payments/usePaymentOptions";
 import type { PriceService } from "@/features/delivery/services/novaPoshtaService";
 import { Spinner } from "@/components/ui/Spinner";
 import { routes } from "@/data/routes";
-import type { Cart, DeliveryMethod } from "@/lib/api/types";
+import type { Cart, DeliveryMethod, PaymentMethod } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
 import { t, tPlural } from "@/lib/i18n";
 
@@ -22,6 +23,7 @@ const SERVICE_BY_METHOD: Partial<Record<DeliveryMethod, PriceService>> = {
 type CheckoutSummaryProps = {
   cart: Cart;
   deliveryMethod: DeliveryMethod;
+  paymentMethod: PaymentMethod;
   cityRef: string;
   bonusesSpent: number;
   isSubmitting: boolean;
@@ -32,6 +34,7 @@ type CheckoutSummaryProps = {
 export function CheckoutSummary({
   cart,
   deliveryMethod,
+  paymentMethod,
   cityRef,
   bonusesSpent,
   isSubmitting,
@@ -39,11 +42,17 @@ export function CheckoutSummary({
   redirectingToPayment,
 }: CheckoutSummaryProps) {
   const { totals } = cart;
+  const paymentOptions = usePaymentOptions();
   const promoDiscount = Number(totals.promo_discount);
   const loyaltyDiscount = Number(totals.loyalty_discount);
   const quantityDiscount = Number(totals.quantity_discount);
   const giftCardAmount = Number(totals.gift_card_amount);
   const payable = Math.max(0, Number(totals.total) - bonusesSpent);
+  const prepayment = Number(paymentOptions.data?.cod_prepayment ?? 0);
+  const submitLabel =
+    paymentMethod === "cod" && prepayment > 0
+      ? t("checkout.summary.submitWithPrepayment", { prepayment: formatPrice(prepayment) })
+      : t("checkout.summary.submit");
   const freeDelivery = totals.free_delivery;
   const busy = isSubmitting || isRedirecting;
   const priceService = SERVICE_BY_METHOD[deliveryMethod] ?? null;
@@ -163,7 +172,7 @@ export function CheckoutSummary({
             : t("checkout.summary.submitting")
           : isSubmitting
             ? t("checkout.summary.submitting")
-            : t("checkout.summary.submit")}
+            : submitLabel}
       </button>
       <p className="text-muted text-[11px] leading-[1.68]">
         {interpolateNodes(t("checkout.summary.legal"), {
