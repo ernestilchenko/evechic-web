@@ -3,6 +3,20 @@ export { analyticsHeaders, track } from "./services/track";
 export { GoogleTag } from "./components/GoogleTag";
 export { MetaPixel } from "./components/MetaPixel";
 export type { PurchasedItem } from "./utils/googleAds";
-export { feedItemId, reportAddToCart, reportPurchase, reportViewItem } from "./utils/googleAds";
-export { metaAddToCart, metaPurchase, metaViewContent } from "./utils/metaPixel";
+export {
+  feedItemId,
+  reportAddToCart,
+  reportBeginCheckout,
+  reportContact,
+  reportPurchase,
+  reportViewItem,
+} from "./utils/googleAds";
+export {
+  metaAddToCart,
+  metaContact,
+  metaCookies,
+  metaInitiateCheckout,
+  metaPurchase,
+  metaViewContent,
+} from "./utils/metaPixel";
 export { CustomerReviewsOptIn } from "./components/CustomerReviewsOptIn";

@@ -35,7 +35,10 @@ function prepaymentDue(order: PaymentState | null | undefined) {
 
 function awaitingOnline(order: PaymentState | null | undefined) {
   if (order?.payment_method === "cod") return prepaymentDue(order) && order.payment_status !== "failed";
-  return (order?.payment_method === "card" || order?.payment_method === "parts") && order.payment_status === "pending";
+  return (
+    (order?.payment_method === "card" || order?.payment_method === "parts") &&
+    order.payment_status === "pending"
+  );
 }
 
 export function OrderSuccess({
@@ -117,7 +120,9 @@ export function OrderSuccess({
         orderQuery.data.status !== "cancelled");
   const awaitingPayment =
     (isPrepaymentOrder && !prepaid) ||
-    ((paymentMethod === "card" || paymentMethod === "parts") && paymentStatus !== "paid" && Number(total ?? 0) > 0);
+    ((paymentMethod === "card" || paymentMethod === "parts") &&
+      paymentStatus !== "paid" &&
+      Number(total ?? 0) > 0);
 
   const isPaid = paymentStatus === "paid";
   const confirmedPaid = order?.payment_status === "paid" || (isPrepaymentOrder && prepaid) ? order : null;

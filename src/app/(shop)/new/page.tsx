@@ -1,11 +1,12 @@
 import { routes } from "@/data/routes";
-import { buildListingMetadata, CatalogListing } from "@/features/catalog";
+import { pageSeo } from "@/data/categorySeo";
+import { buildListingMetadata, CatalogListing, SeoText } from "@/features/catalog";
 import { t } from "@/lib/i18n";
 
 export function generateMetadata({ searchParams }: PageProps<"/new">) {
   return buildListingMetadata({
-    title: t("catalog.meta.newTitle"),
-    description: t("catalog.meta.newDescription"),
+    title: pageSeo.new.title,
+    description: pageSeo.new.description,
     path: routes.newArrivals,
     searchParams,
   });
@@ -13,15 +14,18 @@ export function generateMetadata({ searchParams }: PageProps<"/new">) {
 
 export default function NewArrivalsPage({ searchParams }: PageProps<"/new">) {
   return (
-    <CatalogListing
-      title={t("catalog.titles.new")}
-      path={routes.newArrivals}
-      breadcrumbs={[
-        { label: t("catalog.breadcrumbs.home"), href: routes.home },
-        { label: t("catalog.titles.new") },
-      ]}
-      searchParams={searchParams}
-      baseQuery={{ new: true }}
-    />
+    <>
+      <CatalogListing
+        title={pageSeo.new.h1 ?? t("catalog.titles.new")}
+        path={routes.newArrivals}
+        breadcrumbs={[
+          { label: t("catalog.breadcrumbs.home"), href: routes.home },
+          { label: t("catalog.titles.new") },
+        ]}
+        searchParams={searchParams}
+        baseQuery={{ new: true }}
+      />
+      <SeoText seo={pageSeo.new} />
+    </>
   );
 }

@@ -2,15 +2,23 @@ import { PROXY_BASE_URL } from "@/features/auth/constants/session";
 
 import { currentSession, peekSessionId, visitorId } from "../utils/ids";
 
-export type TrackKind = "page_view" | "product_view" | "add_to_cart" | "checkout_start";
+export type TrackKind = "page_view" | "product_view" | "add_to_cart" | "checkout_start" | "contact";
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
+
+const CAMPAIGN_PARAMS = ["gclid", "gbraid", "wbraid", "fbclid", "utm_source", "utm_campaign"] as const;
+
+function campaignKey(params: URLSearchParams) {
+  return CAMPAIGN_PARAMS.map((key) => params.get(key) ?? "")
+    .join("|")
+    .replace(/^\|+$/, "");
+}
 
 export function track(kind: TrackKind, options: { productId?: number } = {}) {
   if (typeof window === "undefined") return;
   try {
-    const session = currentSession();
     const params = new URLSearchParams(window.location.search);
+    const session = currentSession(campaignKey(params));
     const body: Record<string, unknown> = {
       session_id: session.id,
       visitor_id: visitorId(),

@@ -33,7 +33,7 @@ export async function ProductReviews({ slug, sizes }: ProductReviewsProps) {
       <div className="grid gap-12 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-20">
         <div className="flex flex-col gap-6">
           <h2 id="reviews-title" className="font-serif text-[32px] font-light sm:text-[40px]">
-            {t("reviews.title")}
+            {items.length > 0 ? t("reviews.title") : t("reviews.titleEmpty")}
           </h2>
           {summary.count > 0 && summary.average !== null ? (
             <div className="flex flex-col gap-4">
@@ -134,9 +134,7 @@ export async function ProductReviews({ slug, sizes }: ProductReviewsProps) {
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="text-muted text-[13px]">{t("reviews.empty")}</p>
-          )}
+          ) : null}
         </div>
       </div>
     </section>

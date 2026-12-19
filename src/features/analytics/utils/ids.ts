@@ -1,6 +1,7 @@
 const VISITOR_KEY = "evechic_vid";
 const SESSION_KEY = "evechic_sid";
 const SESSION_SEEN_KEY = "evechic_sid_seen";
+const SESSION_CAMPAIGN_KEY = "evechic_sid_campaign";
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 
 function storage() {
@@ -29,16 +30,18 @@ export function visitorId() {
   return id;
 }
 
-export function currentSession() {
+export function currentSession(campaign = "") {
   const store = storage();
   const now = Date.now();
   const seen = Number(store?.getItem(SESSION_SEEN_KEY) ?? 0);
   let id = store?.getItem(SESSION_KEY) ?? null;
-  const isNew = !id || now - seen > SESSION_TIMEOUT_MS;
+  const newCampaign = Boolean(campaign) && store?.getItem(SESSION_CAMPAIGN_KEY) !== campaign;
+  const isNew = !id || now - seen > SESSION_TIMEOUT_MS || newCampaign;
   if (isNew) {
     id = newId();
     store?.setItem(SESSION_KEY, id);
   }
+  if (campaign) store?.setItem(SESSION_CAMPAIGN_KEY, campaign);
   store?.setItem(SESSION_SEEN_KEY, String(now));
   return { id: id as string, isNew };
 }

@@ -8,6 +8,7 @@ import { sessionQueryKey, useSession } from "@/features/auth";
 import { cartQueryKey } from "@/features/cart";
 import { routes } from "@/data/routes";
 import type { CheckoutRequest, CheckoutResult } from "@/lib/api/types";
+import { metaCookies } from "@/features/analytics";
 
 import { FIELD_ORDER, savedAddressesQueryKey } from "../constants/options";
 import { fetchSavedAddresses, placeOrder } from "../services/checkoutService";
@@ -17,6 +18,7 @@ import { parseCheckoutError } from "../utils/apiErrors";
 import { rememberLastOrder } from "../utils/lastOrder";
 import { formatPhone, normalizePhone } from "../utils/phone";
 import { validateCheckout } from "../utils/validate";
+import { latinToCyrillic } from "../utils/translit";
 
 const DELIVERY_FIELDS: CheckoutField[] = [
   "delivery_method",
@@ -53,8 +55,8 @@ export function fieldId(field: CheckoutField) {
 function toPayload(values: CheckoutValues, useBonuses: boolean): CheckoutRequest {
   const method = values.delivery_method;
   return {
-    first_name: values.first_name.trim(),
-    last_name: values.last_name.trim(),
+    first_name: latinToCyrillic(values.first_name.trim()),
+    last_name: latinToCyrillic(values.last_name.trim()),
     phone: normalizePhone(values.phone),
     email: values.email.trim(),
     delivery_method: method,
@@ -68,6 +70,7 @@ function toPayload(values: CheckoutValues, useBonuses: boolean): CheckoutRequest
     skip_confirmation_call: values.skip_confirmation_call,
     use_bonuses: useBonuses,
     source: "site",
+    ...metaCookies(),
   };
 }
 

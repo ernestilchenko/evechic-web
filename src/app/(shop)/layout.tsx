@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -11,7 +13,9 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
-      <NewsletterPopup />
+      <Suspense fallback={null}>
+        <NewsletterPopup />
+      </Suspense>
       <GoogleTag />
       <MetaPixel />
     </>

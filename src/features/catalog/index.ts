@@ -1,6 +1,7 @@
 export { CatalogListing, ListingSkeleton } from "./components/listing/CatalogListing";
 export { CategoryCatalog } from "./components/listing/CategoryCatalog";
 export { SearchBox } from "./components/listing/SearchBox";
+export { SeoText } from "./components/listing/SeoText";
 export { ProductCard } from "./components/ProductCard";
 export { ProductGrid } from "./components/ProductGrid";
 export { ProductDetails, ProductDetailsSkeleton } from "./components/product/ProductDetails";

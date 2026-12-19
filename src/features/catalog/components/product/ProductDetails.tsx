@@ -16,6 +16,7 @@ import { formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { breadcrumbJsonLd } from "@/lib/structuredData";
 import { NovaPoshtaLogo, PaymentLogos } from "@/components/ui/BrandLogos";
+import { customerReviews } from "@/data/customerReviews";
 import { CustomerReviews } from "@/features/testimonials";
 
 import { getProduct } from "../../services/catalogService";
@@ -102,6 +103,13 @@ export async function ProductDetails({ params, renderFavorite, renderReviews }: 
                   </Badge>
                 ) : null}
               </div>
+              <a
+                href="#customer-reviews"
+                className="text-gold text-[12.5px] underline-offset-2 hover:underline"
+              >
+                {t("productPage.instagramRating", { count: customerReviews.length })}
+              </a>
+              <p className="text-[12.5px]">{t("productPage.bundleDiscount")}</p>
               {partsAvailable(paymentOptions, Number(product.price)) && paymentOptions.parts.counts.length ? (
                 <p className="text-[12.5px]">
                   {t("productPage.installments", {

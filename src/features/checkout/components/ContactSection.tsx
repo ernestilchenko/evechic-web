@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 
 import { fieldId, type CheckoutForm } from "../hooks/useCheckoutForm";
 import { formatPhone } from "../utils/phone";
+import { latinToCyrillic } from "../utils/translit";
 import { FormSection } from "./FormSection";
 
 type ContactSectionProps = Pick<CheckoutForm, "values" | "errors" | "setField"> & { disabled: boolean };
@@ -23,6 +24,7 @@ export function ContactSection({ values, errors, setField, disabled }: ContactSe
           maxLength={100}
           value={values.first_name}
           onChange={(event) => setField("first_name", event.target.value)}
+          onBlur={(event) => setField("first_name", latinToCyrillic(event.target.value))}
           error={errors.first_name}
           disabled={disabled}
         />
@@ -35,6 +37,7 @@ export function ContactSection({ values, errors, setField, disabled }: ContactSe
           maxLength={100}
           value={values.last_name}
           onChange={(event) => setField("last_name", event.target.value)}
+          onBlur={(event) => setField("last_name", latinToCyrillic(event.target.value))}
           error={errors.last_name}
           disabled={disabled}
         />
@@ -61,7 +64,6 @@ export function ContactSection({ values, errors, setField, disabled }: ContactSe
           type="email"
           inputMode="email"
           autoComplete="email"
-          required
           value={values.email}
           onChange={(event) => setField("email", event.target.value)}
           onBlur={(event) => rememberCheckoutEmail(event.target.value)}

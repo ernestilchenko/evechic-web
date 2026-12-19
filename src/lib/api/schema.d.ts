@@ -2599,8 +2599,7 @@ export interface components {
             first_name: string;
             last_name: string;
             phone: string;
-            /** Format: email */
-            email: string;
+            email?: string;
             delivery_method?: components["schemas"]["DeliveryMethodEnum"];
             /** @default  */
             city: string;
@@ -3029,8 +3028,7 @@ export interface components {
             first_name: string;
             last_name: string;
             phone: string;
-            /** Format: email */
-            email: string;
+            email?: string;
             delivery_method?: components["schemas"]["DeliveryMethodEnum"];
             /** @default  */
             city: string;
@@ -3050,6 +3048,10 @@ export interface components {
             address_id?: number | null;
             /** @default false */
             use_bonuses: boolean;
+            /** @default  */
+            fbp: string;
+            /** @default  */
+            fbc: string;
             /** @default site */
             source: components["schemas"]["SourceEnum"];
         };
@@ -3118,9 +3120,10 @@ export interface components {
          *     * `product_view` - Product view
          *     * `add_to_cart` - Add to cart
          *     * `checkout_start` - Checkout started
+         *     * `contact` - Contact via Direct
          * @enum {string}
          */
-        CollectKindEnum: "page_view" | "product_view" | "add_to_cart" | "checkout_start";
+        CollectKindEnum: "page_view" | "product_view" | "add_to_cart" | "checkout_start" | "contact";
         CollectRequest: {
             /** Format: uuid */
             session_id: string;

@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
+import { feedItemId, metaInitiateCheckout, reportBeginCheckout } from "@/features/analytics";
 import { useSession } from "@/features/auth";
 import { EmptyCart, hasStockProblem, useCart } from "@/features/cart";
 import { Button } from "@/components/ui/Button";
@@ -28,6 +31,14 @@ function Loading() {
 
 export function CheckoutView() {
   const { cart, isError, refetch } = useCart();
+  const checkoutReported = useRef(false);
+  useEffect(() => {
+    if (!cart || cart.items.length === 0 || checkoutReported.current) return;
+    checkoutReported.current = true;
+    const ids = cart.items.map((item) => feedItemId(item.product.sku, item.variant_id));
+    metaInitiateCheckout(ids, cart.totals.total, cart.totals.items_count);
+    reportBeginCheckout(ids, cart.totals.total);
+  }, [cart]);
   const { isAuthenticated } = useSession();
 
   const bonusesAvailable = isAuthenticated && cart ? Number(cart.totals.bonuses_available) : 0;

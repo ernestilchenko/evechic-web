@@ -36,6 +36,21 @@ function reportItems(event: "view_item" | "add_to_cart", ids: string[], price: s
   });
 }
 
+export function reportBeginCheckout(ids: string[], value: string | number) {
+  if (typeof window === "undefined" || ids.length === 0) return;
+  tagFunction()("event", "begin_checkout", {
+    send_to: destinations(),
+    value: Number(value),
+    currency: "UAH",
+    items: ids.map((id) => ({ id, item_id: id, google_business_vertical: "retail" })),
+  });
+}
+
+export function reportContact() {
+  if (typeof window === "undefined") return;
+  tagFunction()("event", "contact", { send_to: destinations(), method: "instagram_direct" });
+}
+
 export function reportViewItem(ids: string[], price: string | number) {
   reportItems("view_item", ids, price);
 }

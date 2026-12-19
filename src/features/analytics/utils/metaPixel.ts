@@ -70,6 +70,30 @@ export function metaAddToCart(id: string, price: string | number) {
   });
 }
 
+export function metaInitiateCheckout(ids: string[], value: string | number, numItems: number) {
+  fbq()?.("track", "InitiateCheckout", {
+    content_ids: ids,
+    content_type: "product",
+    value: Number(value),
+    currency: "UAH",
+    num_items: numItems,
+  });
+}
+
+export function metaContact() {
+  fbq()?.("track", "Contact");
+}
+
+function readCookie(name: string) {
+  if (typeof document === "undefined") return "";
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
+export function metaCookies() {
+  return { fbp: readCookie("_fbp"), fbc: readCookie("_fbc") };
+}
+
 export function metaPurchase(orderNumber: number, total: string | number, items: PurchasedItem[] = []) {
   const track = fbq();
   if (!track) return;

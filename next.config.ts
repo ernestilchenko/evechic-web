@@ -9,8 +9,12 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+const SEARCH_AND_AI_BOTS =
+  /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Bingbot|BingPreview|DuckDuckBot|yandex|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|Viber|OAI-SearchBot|ChatGPT-User|GPTBot|PerplexityBot|ClaudeBot|Claude-SearchBot|Claude-User/i;
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  htmlLimitedBots: SEARCH_AND_AI_BOTS,
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

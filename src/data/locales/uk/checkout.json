@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Оформлення замовлення",
-    "description": "Оформлення замовлення в інтернет-магазині EVECHIC: доставка Новою Поштою, оплата карткою онлайн або частинами monobank.",
+    "description": "Оформлення замовлення в інтернет-магазині EVECHIC: доставка Новою Поштою, оплата карткою, післяплатою або частинами monobank.",
     "successTitle": "Замовлення оформлено",
     "successDescription": "Дякуємо за замовлення в EVECHIC."
   },
@@ -34,7 +34,7 @@
     "lastNamePlaceholder": "Коваленко",
     "phone": "Телефон",
     "phonePlaceholder": "+380 (__) ___-__-__",
-    "email": "Email",
+    "email": "Email (необовʼязково — надішлемо підтвердження і ТТН)",
     "emailPlaceholder": "your@email.com"
   },
   "delivery": {
@@ -70,7 +70,8 @@
     "cardHint": "Visa / Mastercard · Apple Pay · Google Pay",
     "cod": "Післяплата",
     "codHint": "Оплата при отриманні · комісія перевізника",
-    "codPrepaymentHint": "Передоплата {prepayment} карткою зараз, решта {rest} — при отриманні у Новій пошті",
+    "codPrepaymentNote": "Скасуєте замовлення до відправки — повернемо 300 ₴ на картку. Якщо не заберете посилку, 300 ₴ покривають доставку в обидва боки.",
+    "codPrepaymentHint": "{prepayment} зараз карткою — це підтвердження замовлення, вони входять у суму. Решту {rest} оплачуєте у відділенні Нової пошти при отриманні",
     "cardHintInstallments": "Visa / Mastercard · Apple Pay · Google Pay · частинами в monobank",
     "parts": "Частинами в monobank",
     "partsHint": "Від {min} · {counts} платежів без переплат · підтвердження в застосунку monobank",

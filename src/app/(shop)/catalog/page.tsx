@@ -1,11 +1,12 @@
 import { routes } from "@/data/routes";
-import { buildListingMetadata, CatalogListing } from "@/features/catalog";
+import { pageSeo } from "@/data/categorySeo";
+import { buildListingMetadata, CatalogListing, SeoText } from "@/features/catalog";
 import { t } from "@/lib/i18n";
 
 export function generateMetadata({ searchParams }: PageProps<"/catalog">) {
   return buildListingMetadata({
-    title: t("catalog.meta.title"),
-    description: t("catalog.meta.description"),
+    title: pageSeo.catalog.title,
+    description: pageSeo.catalog.description,
     path: routes.catalog,
     searchParams,
   });
@@ -13,14 +14,17 @@ export function generateMetadata({ searchParams }: PageProps<"/catalog">) {
 
 export default function CatalogPage({ searchParams }: PageProps<"/catalog">) {
   return (
-    <CatalogListing
-      title={t("catalog.titles.all")}
-      path={routes.catalog}
-      breadcrumbs={[
-        { label: t("catalog.breadcrumbs.home"), href: routes.home },
-        { label: t("catalog.breadcrumbs.catalog") },
-      ]}
-      searchParams={searchParams}
-    />
+    <>
+      <CatalogListing
+        title={pageSeo.catalog.h1 ?? t("catalog.titles.all")}
+        path={routes.catalog}
+        breadcrumbs={[
+          { label: t("catalog.breadcrumbs.home"), href: routes.home },
+          { label: t("catalog.breadcrumbs.catalog") },
+        ]}
+        searchParams={searchParams}
+      />
+      <SeoText seo={pageSeo.catalog} />
+    </>
   );
 }

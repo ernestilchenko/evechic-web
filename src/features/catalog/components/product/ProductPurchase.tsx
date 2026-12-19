@@ -12,8 +12,10 @@ import { siteConfig } from "@/data/site";
 import {
   feedItemId,
   metaAddToCart,
+  metaContact,
   metaViewContent,
   reportAddToCart,
+  reportContact,
   reportViewItem,
   track,
 } from "@/features/analytics";
@@ -92,7 +94,7 @@ export function ProductPurchase({
     const node = actionsRef.current;
     if (!node) return;
     const observer = new IntersectionObserver(([entry]) => {
-      setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      setShowBar(!entry.isIntersecting);
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -105,7 +107,9 @@ export function ProductPurchase({
     .map((value) => colorVariants.find((variant) => variant.size === value))
     .filter((variant): variant is ProductVariant => Boolean(variant));
   const selectedVariant = sizeVariants.find((variant) => variant.size === size) ?? null;
-  const inCart = Boolean(selectedVariant && cart?.items.some((item) => item.variant_id === selectedVariant.id));
+  const inCart = Boolean(
+    selectedVariant && cart?.items.some((item) => item.variant_id === selectedVariant.id),
+  );
   const soldOut = !variants.some((variant) => variant.stock > 0);
   const busy = addItem.isPending || redirecting;
 
@@ -124,6 +128,9 @@ export function ProductPurchase({
       url: `${window.location.origin}${routes.product(productSlug)}`,
     });
     navigator.clipboard?.writeText(text).catch(() => {});
+    track("contact", { productId });
+    metaContact();
+    reportContact();
     setContactHint(true);
     window.open(siteConfig.socials.instagramDirect, "_blank", "noopener");
   };

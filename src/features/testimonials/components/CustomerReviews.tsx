@@ -6,13 +6,20 @@ const STARS = "★★★★★";
 
 export function CustomerReviews() {
   return (
-    <section aria-labelledby="customer-reviews-title" className="container-page py-14 lg:py-[76px]">
+    <section
+      id="customer-reviews"
+      aria-labelledby="customer-reviews-title"
+      className="container-page scroll-mt-24 py-14 lg:py-[76px]"
+    >
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <p className="text-gold text-[10.5px] font-semibold tracking-[0.22em] uppercase">
             {STARS} {t("testimonials.eyebrow", { count: customerReviews.length })}
           </p>
-          <h2 id="customer-reviews-title" className="font-serif text-[34px] leading-tight font-light lg:text-[42px]">
+          <h2
+            id="customer-reviews-title"
+            className="font-serif text-[34px] leading-tight font-light lg:text-[42px]"
+          >
             {t("testimonials.title")}
           </h2>
         </div>

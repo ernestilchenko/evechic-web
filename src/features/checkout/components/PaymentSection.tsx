@@ -68,6 +68,9 @@ export function PaymentSection({ values, setField, disabled, payable }: PaymentS
         ))}
       </div>
       <PaymentLogos tone="light" />
+      {values.payment_method === "cod" && prepayment > 0 ? (
+        <p className="text-muted text-[12px] leading-relaxed">{t("checkout.payment.codPrepaymentNote")}</p>
+      ) : null}
       {values.payment_method === "parts" ? (
         <p className="text-muted text-[12px]">
           {t("checkout.payment.partsPhoneNote")}{" "}

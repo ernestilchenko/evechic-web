@@ -3,6 +3,7 @@ import { t } from "@/lib/i18n";
 import { FIELD_LIMITS } from "../constants/options";
 import type { CheckoutErrors, CheckoutValues } from "../types";
 import { isValidPhone } from "./phone";
+import { latinToCyrillic } from "./translit";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CYRILLIC_NAME = /^[А-Яа-яЁёҐґЄєІіЇї'’ʼ\- ]+$/;
@@ -17,7 +18,9 @@ function required(value: string, limit?: number, message = t("checkout.validatio
 function name(value: string, limit: number) {
   const error = required(value, limit);
   if (error) return error;
-  return CYRILLIC_NAME.test(value.trim()) ? undefined : t("checkout.validation.nameCyrillic");
+  return CYRILLIC_NAME.test(latinToCyrillic(value.trim()))
+    ? undefined
+    : t("checkout.validation.nameCyrillic");
 }
 
 export function validateCheckout(values: CheckoutValues): CheckoutErrors {
@@ -25,7 +28,10 @@ export function validateCheckout(values: CheckoutValues): CheckoutErrors {
     first_name: name(values.first_name, FIELD_LIMITS.first_name),
     last_name: name(values.last_name, FIELD_LIMITS.last_name),
     phone: isValidPhone(values.phone) ? undefined : t("checkout.validation.phone"),
-    email: EMAIL_PATTERN.test(values.email.trim()) ? undefined : t("checkout.validation.email"),
+    email:
+      !values.email.trim() || EMAIL_PATTERN.test(values.email.trim())
+        ? undefined
+        : t("checkout.validation.email"),
   };
 
   errors.city = required(values.city, FIELD_LIMITS.city, t("checkout.validation.city"));

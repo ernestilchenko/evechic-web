@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useSession } from "@/features/auth";
@@ -10,6 +11,7 @@ import { NewsletterForm, SUBSCRIBED_KEY } from "./NewsletterForm";
 const DISMISSED_KEY = "evechic:newsletter-dismissed";
 const SHOW_AFTER_MS = 20_000;
 const DISMISS_DAYS = 14;
+const QUIET_PREFIXES = ["/product/", "/cart", "/checkout"];
 
 function shouldShow() {
   try {
@@ -23,15 +25,17 @@ function shouldShow() {
 
 export function NewsletterPopup() {
   const { isAuthenticated } = useSession();
+  const pathname = usePathname();
+  const quiet = QUIET_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (isAuthenticated) return;
+    if (isAuthenticated || quiet) return;
     const timer = window.setTimeout(() => {
       if (shouldShow()) setOpen(true);
     }, SHOW_AFTER_MS);
     return () => window.clearTimeout(timer);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, quiet]);
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +53,7 @@ export function NewsletterPopup() {
     setOpen(false);
   }
 
-  if (!open) return null;
+  if (!open || quiet) return null;
 
   return (
     <div
