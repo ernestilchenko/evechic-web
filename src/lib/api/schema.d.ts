@@ -882,6 +882,26 @@ export interface paths {
         patch: operations["admin_customers_update_partial_update"];
         trace?: never;
     };
+    "/api/admin/customers/buyers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List buyers
+         * @description Everyone who placed an order, registered or guest, one row per phone: orders count, cancelled/returned count, sum of the rest, first/last order, latest name/email/city, and user_id when the phone belongs to an account. sort: recent (last order), orders, spent.
+         */
+        get: operations["admin_customers_buyers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/dashboard/": {
         parameters: {
             query?: never;
@@ -2901,6 +2921,21 @@ export interface components {
         BulkStatusResult: {
             updated_ids: number[];
             skipped_ids: number[];
+        };
+        Buyer: {
+            phone: string;
+            full_name: string;
+            email: string;
+            city: string;
+            orders_count: number;
+            lost_count: number;
+            /** Format: decimal */
+            total_spent: string;
+            /** Format: date-time */
+            first_order_at: string;
+            /** Format: date-time */
+            last_order_at: string;
+            user_id: number | null;
         };
         Cart: {
             /** Format: uuid */
@@ -5813,6 +5848,42 @@ export interface operations {
             };
             /** @description Customer not found. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_customers_buyers_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                q?: string;
+                /**
+                 * @description * `recent` - Recent
+                 *     * `orders` - Orders count
+                 *     * `spent` - Total spent
+                 */
+                sort?: "recent" | "orders" | "spent";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Buyer"][];
+                };
+            };
+            /** @description Validation failed. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

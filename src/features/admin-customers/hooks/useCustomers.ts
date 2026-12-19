@@ -6,14 +6,24 @@ import { getErrorMessage, useAdminToast } from "@/features/admin";
 import { t } from "@/lib/i18n";
 
 import { customerKeys } from "../constants/customers";
-import { fetchCustomer, fetchCustomers, updateCustomer } from "../services/customersService";
+import { fetchBuyers, fetchCustomer, fetchCustomers, updateCustomer } from "../services/customersService";
 import type { CustomerDetail, CustomerSort, CustomerUpdate } from "../types";
 
-export function useCustomers(params: { q: string; sort: CustomerSort; page: number }) {
+export function useCustomers(params: { q: string; sort: CustomerSort; page: number }, enabled = true) {
   return useQuery({
     queryKey: customerKeys.list(params),
     queryFn: () => fetchCustomers(params),
     placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useBuyers(params: { q: string; sort: CustomerSort; page: number }, enabled = true) {
+  return useQuery({
+    queryKey: customerKeys.buyers(params),
+    queryFn: () => fetchBuyers(params),
+    placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

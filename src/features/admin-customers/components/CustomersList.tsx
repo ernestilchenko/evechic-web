@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Select";
+import { Tabs } from "@/components/ui/Tabs";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
 import {
   AdminPageBody,
@@ -20,9 +21,10 @@ import { routes } from "@/data/routes";
 import { formatPrice } from "@/lib/format";
 import { t, tPlural } from "@/lib/i18n";
 
-import { CUSTOMER_SORTS } from "../constants/customers";
-import { useCustomers } from "../hooks/useCustomers";
-import type { CustomerSort } from "../types";
+import { CUSTOMER_SORTS, CUSTOMER_VIEWS } from "../constants/customers";
+import { useBuyers, useCustomers } from "../hooks/useCustomers";
+import type { CustomerSort, CustomersView } from "../types";
+import { BuyersTable } from "./BuyersTable";
 
 export function CustomersList() {
   const url = useUrlState();
@@ -31,8 +33,13 @@ export function CustomersList() {
     ? (url.get("sort") as CustomerSort)
     : "recent";
   const page = url.getNumber("page", 1);
-  const { data, error, isLoading, isFetching, refetch } = useCustomers({ q, sort, page });
-  const rows = data?.data ?? [];
+  const view: CustomersView = url.get("view") === "accounts" ? "accounts" : "buyers";
+  const buyers = useBuyers({ q, sort, page }, view === "buyers");
+  const accounts = useCustomers({ q, sort, page }, view === "accounts");
+  const { data, error, isLoading, isFetching, refetch } = view === "buyers" ? buyers : accounts;
+  const buyerRows = buyers.data?.data ?? [];
+  const rows = accounts.data?.data ?? [];
+  const empty = view === "buyers" ? buyerRows.length === 0 : rows.length === 0;
 
   return (
     <>
@@ -53,21 +60,37 @@ export function CustomersList() {
         >
           {CUSTOMER_SORTS.map((value) => (
             <option key={value} value={value}>
-              {t(`adminCustomers.sort.${value}`)}
+              {t(view === "buyers" ? `adminCustomers.buyerSort.${value}` : `adminCustomers.sort.${value}`)}
             </option>
           ))}
         </Select>
       </AdminPageHeader>
       <AdminPageBody>
+        <Tabs
+          label={t("adminCustomers.viewsLabel")}
+          controls="customers-table"
+          value={view}
+          onChange={(value) => url.set({ view: value === "buyers" ? null : value })}
+          items={CUSTOMER_VIEWS.map((value) => ({ value, label: t(`adminCustomers.views.${value}`) }))}
+        />
+        {view === "buyers" ? (
+          <p className="text-muted text-[12px]">{t("adminCustomers.buyers.hint")}</p>
+        ) : null}
         <section
+          id="customers-table"
           aria-busy={isFetching}
           aria-label={t("adminCustomers.tableLabel")}
           className="border-admin-line rounded-md border bg-white"
         >
           {isLoading ? <LoadingBlock /> : null}
           {error && !data ? <ErrorBlock error={error} onRetry={() => refetch()} /> : null}
-          {data && rows.length === 0 ? <EmptyState title={t("adminCustomers.empty")} /> : null}
-          {rows.length > 0 ? (
+          {data && empty ? (
+            <EmptyState
+              title={t(view === "buyers" ? "adminCustomers.buyers.empty" : "adminCustomers.empty")}
+            />
+          ) : null}
+          {view === "buyers" && buyerRows.length > 0 ? <BuyersTable rows={buyerRows} /> : null}
+          {view === "accounts" && rows.length > 0 ? (
             <Table>
               <THead>
                 <tr>
@@ -110,7 +133,16 @@ export function CustomersList() {
             <Pagination
               pagination={data.pagination}
               onChange={(next) => url.set({ page: next === 1 ? null : next })}
-              summary={({ from, to, count }) => tPlural("adminCustomers.summary", count, { from, to })}
+              summary={({ from, to, count }) =>
+                tPlural(
+                  view === "buyers" ? "adminCustomers.buyers.summary" : "adminCustomers.summary",
+                  count,
+                  {
+                    from,
+                    to,
+                  },
+                )
+              }
             />
           ) : null}
         </section>
