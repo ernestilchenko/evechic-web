@@ -2,7 +2,8 @@ import { PROXY_BASE_URL } from "@/features/auth/constants/session";
 
 import { currentSession, peekSessionId, visitorId } from "../utils/ids";
 
-export type TrackKind = "page_view" | "product_view" | "add_to_cart" | "checkout_start" | "contact";
+export type TrackKind =
+  "page_view" | "product_view" | "add_to_cart" | "checkout_start" | "contact" | "engaged";
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
 

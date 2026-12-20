@@ -38,8 +38,24 @@ function fbq(): Fbq | null {
 
 const SCRIPT_ID = "meta-pixel";
 
+function whenIdle(callback: () => void) {
+  const run = () =>
+    "requestIdleCallback" in window
+      ? window.requestIdleCallback(callback, { timeout: 4000 })
+      : setTimeout(callback, 1500);
+  if (document.readyState === "complete") run();
+  else window.addEventListener("load", run, { once: true });
+}
+
+/** The pixel script (~270 KB) loads after the page is shown and idle, so it doesn't slow the first screen on phones.
+ * Events tracked before that wait in the fbq queue. */
 export function loadMetaPixel() {
   if (!fbq() || document.getElementById(SCRIPT_ID)) return;
+  whenIdle(appendPixelScript);
+}
+
+function appendPixelScript() {
+  if (document.getElementById(SCRIPT_ID)) return;
   const script = document.createElement("script");
   script.id = SCRIPT_ID;
   script.async = true;

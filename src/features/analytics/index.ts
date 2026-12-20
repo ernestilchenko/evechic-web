@@ -1,4 +1,5 @@
 export { AnalyticsTracker, TrackOnMount } from "./components/AnalyticsTracker";
+export { TrackEngagement } from "./components/TrackEngagement";
 export { analyticsHeaders, track } from "./services/track";
 export { GoogleTag } from "./components/GoogleTag";
 export { MetaPixel } from "./components/MetaPixel";

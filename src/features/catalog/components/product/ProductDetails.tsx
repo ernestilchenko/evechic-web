@@ -7,7 +7,7 @@ import { Accordion } from "@/components/ui/Accordion";
 import { Badge } from "@/components/ui/Badge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { TrackOnMount } from "@/features/analytics";
+import { TrackEngagement, TrackOnMount } from "@/features/analytics";
 import { DISABLED_OPTIONS, fetchPaymentOptions, partsAvailable } from "@/features/payments/paymentOptions";
 import { routes } from "@/data/routes";
 import type { ProductDetail } from "@/lib/api/types";
@@ -64,6 +64,7 @@ export async function ProductDetails({ params, renderFavorite, renderReviews }: 
     <>
       <JsonLd<Product> data={productJsonLd(product, productDescription(product, 5000))} />
       <TrackOnMount kind="product_view" productId={product.id} />
+      <TrackEngagement productId={product.id} />
       <JsonLd data={breadcrumbJsonLd(crumbs.map((crumb) => ({ name: crumb.label, path: crumb.href })))} />
       <div className="container-page">
         <Breadcrumbs

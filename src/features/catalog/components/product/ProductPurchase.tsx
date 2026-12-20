@@ -296,30 +296,66 @@ export function ProductPurchase({
           </p>
         ) : null}
       </div>
-      <p className="text-muted -mt-3 text-[12.5px]">
-        {t("productPage.contact.question")}{" "}
-        <button type="button" onClick={askInDirect} className="text-ink underline underline-offset-2">
-          Instagram
-        </button>
-        {" · "}
-        <a
-          href={siteConfig.socials.telegram}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-ink underline underline-offset-2"
+      <div className="-mt-2 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={askInDirect}
+          className="border-ink hover:bg-ink hover:text-cream inline-flex h-[52px] w-full items-center justify-center gap-2.5 border text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors"
         >
-          Telegram
-        </a>
-        {contactHint ? <span className="block pt-1">{t("productPage.contact.copied")}</span> : null}
-      </p>
+          <InstagramIcon className="size-[18px]" />
+          {t("productPage.contact.button")}
+        </button>
+        <p className="text-muted text-center text-[12px]">
+          {contactHint ? (
+            t("productPage.contact.copied")
+          ) : (
+            <>
+              {t("productPage.contact.hint")} ·{" "}
+              <a
+                href={siteConfig.socials.telegram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink underline underline-offset-2"
+              >
+                {t("productPage.contact.telegram")}
+              </a>
+            </>
+          )}
+        </p>
+      </div>
       {showBar && !soldOut ? (
         <div className="bg-cream border-line fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
           <p className="text-[17px] font-semibold whitespace-nowrap">{formatPrice(price)}</p>
+          <button
+            type="button"
+            onClick={askInDirect}
+            aria-label={t("productPage.contact.button")}
+            className="border-ink flex size-12 shrink-0 items-center justify-center border"
+          >
+            <InstagramIcon className="size-5" />
+          </button>
           <Button className="h-12 flex-1 py-0" onClick={() => add(false)} disabled={busy}>
             {addLabel}
           </Button>
         </div>
       ) : null}
     </div>
+  );
+}
+
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      className={className}
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
