@@ -53,6 +53,16 @@ export function uploadImage(id: number, file: File, alt: string) {
   return adminFetch<ProductImage>(`products/${id}/images/upload`, { method: "POST", body });
 }
 
+export function uploadVideo(id: number, file: File) {
+  const body = new FormData();
+  body.append("video", file);
+  return adminFetch<Product>(`products/${id}/video/upload`, { method: "POST", body });
+}
+
+export function deleteVideo(id: number) {
+  return adminFetch<Product>(`products/${id}/video/delete`, { method: "DELETE" });
+}
+
 export function updateImage(id: number, imageId: number, body: ProductImageUpdate) {
   return adminFetch<ProductImage>(`products/${id}/images/${imageId}/update`, { method: "PATCH", body });
 }

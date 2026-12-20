@@ -174,6 +174,14 @@ export function CheckoutSummary({
             ? t("checkout.summary.submitting")
             : submitLabel}
       </button>
+      {paymentMethod === "cod" && prepayment > 0 && payable > prepayment ? (
+        <p className="bg-sand px-4 py-3 text-[12px] leading-relaxed">
+          {t("checkout.summary.prepaymentWhy", {
+            prepayment: formatPrice(prepayment),
+            rest: formatPrice(payable - prepayment),
+          })}
+        </p>
+      ) : null}
       <p className="text-muted text-[11px] leading-[1.68]">
         {interpolateNodes(t("checkout.summary.legal"), {
           offer: (

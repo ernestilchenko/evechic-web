@@ -7,17 +7,22 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 
 type GalleryImage = { url: string; alt: string };
+type Slide = GalleryImage & { video?: boolean; poster?: string };
 
 type ProductGalleryProps = {
   images: GalleryImage[];
+  video?: string | null;
   badge?: React.ReactNode;
 };
 
-export function ProductGallery({ images, badge }: ProductGalleryProps) {
+export function ProductGallery({ images, video, badge }: ProductGalleryProps) {
   const [active, setActive] = useState(0);
   const thumbs = useRef<(HTMLButtonElement | null)[]>([]);
-  const total = images.length;
-  const current = images[active];
+  const slides: Slide[] = video
+    ? [{ url: video, alt: t("productPage.gallery.video"), video: true, poster: images[0]?.url }, ...images]
+    : images;
+  const total = slides.length;
+  const current = slides[active];
 
   const select = (index: number, focus = false) => {
     const next = (index + total) % total;
@@ -53,7 +58,7 @@ export function ProductGallery({ images, badge }: ProductGalleryProps) {
           aria-label={t("productPage.gallery.label")}
           className="flex shrink-0 gap-3 overflow-x-auto lg:w-[84px] lg:flex-col lg:overflow-visible"
         >
-          {images.map((image, index) => (
+          {slides.map((image, index) => (
             <button
               key={image.url}
               ref={(node) => {
@@ -72,7 +77,21 @@ export function ProductGallery({ images, badge }: ProductGalleryProps) {
                 index === active ? "ring-ink ring-1" : "opacity-70 hover:opacity-100",
               )}
             >
-              <Image src={image.url} alt="" fill sizes="84px" className="object-cover object-top" />
+              {image.video ? (
+                <>
+                  {image.poster ? (
+                    <Image src={image.poster} alt="" fill sizes="84px" className="object-cover object-top" />
+                  ) : null}
+                  <span
+                    aria-hidden
+                    className="bg-ink/35 text-cream absolute inset-0 flex items-center justify-center text-lg"
+                  >
+                    ▶
+                  </span>
+                </>
+              ) : (
+                <Image src={image.url} alt="" fill sizes="84px" className="object-cover object-top" />
+              )}
             </button>
           ))}
         </div>
@@ -82,7 +101,20 @@ export function ProductGallery({ images, badge }: ProductGalleryProps) {
         role={total > 1 ? "tabpanel" : undefined}
         className="bg-sand relative aspect-[560/720] w-full flex-1 overflow-hidden"
       >
-        {current ? (
+        {current?.video ? (
+          <video
+            key={current.url}
+            src={current.url}
+            poster={current.poster}
+            aria-label={current.alt}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="absolute inset-0 size-full object-cover object-top"
+          />
+        ) : current ? (
           <Image
             key={current.url}
             src={current.url}

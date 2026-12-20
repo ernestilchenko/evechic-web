@@ -20,11 +20,24 @@ function missingColorPhoto(images: ColorImage[], colorId: number | null) {
   return colorId !== null && images.some((image) => image.color !== null) && !hasColorPhotos(images, colorId);
 }
 
-export function ProductColorGallery({ images, badge }: { images: ColorImage[]; badge?: React.ReactNode }) {
+export function ProductColorGallery({
+  images,
+  video,
+  badge,
+}: {
+  images: ColorImage[];
+  video?: string | null;
+  badge?: React.ReactNode;
+}) {
   const { colorId } = useProductColor();
   return (
     <div className="flex flex-col gap-3">
-      <ProductGallery key={colorId ?? "all"} images={imagesForColor(images, colorId)} badge={badge} />
+      <ProductGallery
+        key={colorId ?? "all"}
+        images={imagesForColor(images, colorId)}
+        video={video}
+        badge={badge}
+      />
       {missingColorPhoto(images, colorId) ? (
         <p className="bg-sand text-muted px-4 py-3 text-[12.5px] leading-relaxed" role="status">
           {t("productPage.noColorPhoto")}

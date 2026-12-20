@@ -1384,6 +1384,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/products/{id}/video/delete/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete product video */
+        delete: operations["admin_products_video_delete_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/products/{id}/video/upload/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload product video
+         * @description Replaces the current video. MP4, MOV or WebM up to 60 MB; shown first in the product gallery.
+         */
+        post: operations["admin_products_video_upload_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/products/bulk-status/": {
         parameters: {
             query?: never;
@@ -2775,6 +2812,8 @@ export interface components {
             readonly total_stock: number;
             readonly stock_state: components["schemas"]["StockStateEnum"];
             readonly images: components["schemas"]["AdminProductImage"][];
+            /** Format: uri */
+            readonly video: string | null;
             readonly variants: components["schemas"]["ProductVariant"][];
             /** Format: date-time */
             readonly created_at: string;
@@ -3988,6 +4027,8 @@ export interface components {
             readonly variants: components["schemas"]["ProductVariant"][];
             readonly rating: components["schemas"]["Rating"];
             readonly is_favorite: boolean;
+            /** Format: uri */
+            readonly video: string | null;
         };
         ProductFilters: {
             categories: components["schemas"]["CategoryFacet"][];
@@ -4053,6 +4094,10 @@ export interface components {
             readonly size: string;
             readonly stock: number;
             readonly stock_state: components["schemas"]["StockStateEnum"];
+        };
+        ProductVideoUploadRequest: {
+            /** Format: binary */
+            video: string;
         };
         ProductWriteRequest: {
             category: number;
@@ -6769,6 +6814,73 @@ export interface operations {
                 };
             };
             /** @description A variant with this color and size already exists. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_products_video_delete_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProductDetail"];
+                };
+            };
+            /** @description The product has no video. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_products_video_upload_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ProductVideoUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProductDetail"];
+                };
+            };
+            /** @description Validation failed. */
             400: {
                 headers: {
                     [name: string]: unknown;

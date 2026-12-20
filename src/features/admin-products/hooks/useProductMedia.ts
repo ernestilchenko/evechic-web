@@ -9,11 +9,13 @@ import { productKeys } from "../constants/products";
 import {
   createVariant,
   deleteImage,
+  deleteVideo,
   deleteVariant,
   reorderImages,
   updateImage,
   updateVariant,
   uploadImage,
+  uploadVideo,
 } from "../services/productsService";
 import type { Product, ProductImageUpdate, VariantWrite } from "../types";
 
@@ -142,4 +144,29 @@ export function useDeleteVariant(id: number) {
     onError: (error) => toast.error(getErrorMessage(error, t("adminProducts.toast.deleteFailed"))),
     onSettled: cache.refresh,
   });
+}
+
+export function useProductVideo(id: number) {
+  const cache = useProductCache(id);
+  const toast = useAdminToast();
+  const done = (product: Product) => cache.set((current) => ({ ...current, video: product.video }));
+  const upload = useMutation({
+    mutationFn: (file: File) => uploadVideo(id, file),
+    onSuccess: (product) => {
+      done(product);
+      toast.success(t("adminProducts.toast.videoUploaded"));
+    },
+    onError: (error) => toast.error(getErrorMessage(error, t("adminProducts.toast.videoFailed"))),
+    onSettled: cache.refresh,
+  });
+  const remove = useMutation({
+    mutationFn: () => deleteVideo(id),
+    onSuccess: (product) => {
+      done(product);
+      toast.success(t("adminProducts.toast.videoDeleted"));
+    },
+    onError: (error) => toast.error(getErrorMessage(error, t("adminProducts.toast.deleteFailed"))),
+    onSettled: cache.refresh,
+  });
+  return { upload, remove };
 }

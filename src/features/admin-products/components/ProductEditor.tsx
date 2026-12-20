@@ -14,6 +14,7 @@ import type { Product } from "../types";
 import { ProductForm } from "./ProductForm";
 import { ProductImages } from "./ProductImages";
 import { ProductStatusChip } from "./ProductStatusChip";
+import { ProductVideo } from "./ProductVideo";
 import { ProductVariants } from "./ProductVariants";
 
 function ExistingProduct({ product }: { product: Product }) {
@@ -66,6 +67,7 @@ function ExistingProduct({ product }: { product: Product }) {
           <ProductForm key={product.updated_at} product={product} />
           <div className="flex min-w-0 flex-col gap-4">
             <ProductImages product={product} />
+            <ProductVideo product={product} />
             <ProductVariants product={product} />
           </div>
         </div>
