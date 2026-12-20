@@ -1,4 +1,6 @@
-import { customerReviews } from "@/data/customerReviews";
+import Image from "next/image";
+
+import { customerPhotos, customerReviews } from "@/data/customerReviews";
 import { siteConfig } from "@/data/site";
 import { t } from "@/lib/i18n";
 
@@ -32,6 +34,25 @@ export function CustomerReviews() {
           {t("testimonials.more")} →
         </a>
       </div>
+      <ul
+        aria-label={t("testimonials.photos")}
+        className="-mx-4 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0"
+      >
+        {customerPhotos.map((src, index) => (
+          <li
+            key={src}
+            className="bg-sand relative aspect-[9/16] w-[42%] shrink-0 snap-start overflow-hidden sm:w-[28%] lg:w-auto"
+          >
+            <Image
+              src={src}
+              alt={t("testimonials.photoAlt", { index: index + 1 })}
+              fill
+              sizes="(min-width: 1024px) 16vw, 42vw"
+              className="object-cover"
+            />
+          </li>
+        ))}
+      </ul>
       <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
         {customerReviews.map((review, index) => (
           <li

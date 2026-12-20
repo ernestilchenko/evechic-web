@@ -3,5 +3,7 @@
   "title": "Відгуки покупниць",
   "more": "Більше в Instagram",
   "rating": "Оцінка 5 з 5",
-  "source": "Instagram"
+  "source": "Instagram",
+  "photos": "Фото покупниць",
+  "photoAlt": "Покупниця EVECHIC у нашому одязі, фото {index}"
 }
