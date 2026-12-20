@@ -84,3 +84,12 @@
     font-size: max(16px, 1em);
   }
 }
+
+@keyframes festive-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

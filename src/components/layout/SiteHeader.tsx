@@ -8,6 +8,9 @@ import { routes } from "@/data/routes";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 
+import { FestiveGarland } from "@/components/festive/FestiveGarland";
+import { FestiveTree } from "@/components/festive/FestiveTree";
+
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 
@@ -17,6 +20,7 @@ const actionClass =
 export function SiteHeader() {
   return (
     <header className="border-line bg-cream sticky top-0 z-50 border-b">
+      <FestiveGarland />
       <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4 lg:h-24">
         <div className="flex items-center">
           <Suspense
@@ -67,7 +71,10 @@ export function SiteHeader() {
             </ul>
           </nav>
         </div>
-        <Logo />
+        <div className="relative flex items-center">
+          <Logo />
+          <FestiveTree className="absolute top-1/2 -right-6 -translate-y-[70%] lg:-right-8" />
+        </div>
         <nav
           aria-label={t("layout.actions.label")}
           className="-mr-1 flex items-center justify-end gap-5 lg:gap-[26px]"
