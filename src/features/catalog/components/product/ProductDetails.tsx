@@ -109,7 +109,6 @@ export async function ProductDetails({ params, renderFavorite, renderReviews }: 
               >
                 {t("productPage.instagramRating", { count: customerReviews.length })}
               </a>
-              <p className="text-[12.5px]">{t("productPage.bundleDiscount")}</p>
               {partsAvailable(paymentOptions, Number(product.price)) && paymentOptions.parts.counts.length ? (
                 <p className="text-[12.5px]">
                   {t("productPage.installments", {
