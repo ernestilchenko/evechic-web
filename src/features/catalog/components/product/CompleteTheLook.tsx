@@ -81,7 +81,7 @@ export function CompleteTheLook({ accessory }: { accessory: ProductDetail }) {
         {inCart ? (
           <Link
             href={routes.cart}
-            className="border-ink text-ink inline-flex h-10 shrink-0 items-center px-3.5 text-[10.5px] font-semibold tracking-[0.12em] uppercase"
+            className="border-ink text-ink inline-flex h-10 shrink-0 items-center border px-3.5 text-[10.5px] font-semibold tracking-[0.12em] uppercase"
           >
             {t("productPage.completeLook.inCart")}
           </Link>
