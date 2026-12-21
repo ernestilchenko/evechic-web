@@ -23,6 +23,7 @@ import { getProduct } from "../../services/catalogService";
 import { productDescription, productImages } from "../../utils/productText";
 import { productJsonLd } from "../../utils/structuredData";
 
+import { CompleteTheLook } from "./CompleteTheLook";
 import { ProductColorProvider } from "./ProductColorContext";
 import { ProductColorGallery } from "./ProductColorGallery";
 import { ProductPurchase } from "./ProductPurchase";
@@ -35,6 +36,9 @@ type ProductDetailsProps = {
   renderReviews?: (product: ProductDetail) => React.ReactNode;
 };
 
+/** The belt is the most common add-on in Instagram orders, so it is offered on every other product page. */
+const LOOK_ACCESSORY_SLUG = "reminets";
+
 const conditions = [
   ["productPage.conditions.delivery", "productPage.conditions.deliveryText"],
   ["productPage.conditions.payment", "productPage.conditions.paymentText"],
@@ -43,9 +47,10 @@ const conditions = [
 
 export async function ProductDetails({ params, renderFavorite, renderReviews }: ProductDetailsProps) {
   const { slug } = await params;
-  const [product, paymentOptions] = await Promise.all([
+  const [product, paymentOptions, accessory] = await Promise.all([
     getProduct(slug),
     fetchPaymentOptions().catch(() => DISABLED_OPTIONS),
+    slug === LOOK_ACCESSORY_SLUG ? null : getProduct(LOOK_ACCESSORY_SLUG).catch(() => null),
   ]);
   if (!product) notFound();
 
@@ -147,6 +152,10 @@ export async function ProductDetails({ params, renderFavorite, renderReviews }: 
                 sizes={product.sizes}
                 favorite={renderFavorite?.(product)}
               />
+
+              {accessory?.in_stock && product.category.slug !== accessory.category.slug ? (
+                <CompleteTheLook accessory={accessory} />
+              ) : null}
 
               <dl
                 aria-label={t("productPage.conditions.label")}

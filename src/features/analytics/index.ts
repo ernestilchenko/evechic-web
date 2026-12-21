@@ -1,6 +1,6 @@
 export { AnalyticsTracker, TrackOnMount } from "./components/AnalyticsTracker";
 export { TrackEngagement } from "./components/TrackEngagement";
-export { analyticsHeaders, track } from "./services/track";
+export { analyticsHeaders, track, trackCheckoutStep } from "./services/track";
 export { GoogleTag } from "./components/GoogleTag";
 export { MetaPixel } from "./components/MetaPixel";
 export type { PurchasedItem } from "./utils/googleAds";

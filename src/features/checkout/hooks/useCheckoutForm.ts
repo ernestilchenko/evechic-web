@@ -8,7 +8,7 @@ import { sessionQueryKey, useSession } from "@/features/auth";
 import { cartQueryKey } from "@/features/cart";
 import { routes } from "@/data/routes";
 import type { CheckoutRequest, CheckoutResult } from "@/lib/api/types";
-import { metaCookies } from "@/features/analytics";
+import { metaCookies, trackCheckoutStep } from "@/features/analytics";
 
 import { FIELD_ORDER, savedAddressesQueryKey } from "../constants/options";
 import { fetchSavedAddresses, placeOrder } from "../services/checkoutService";
@@ -28,6 +28,17 @@ const DELIVERY_FIELDS: CheckoutField[] = [
   "warehouse_ref",
   "street",
 ];
+
+const CHOICE_FIELDS: CheckoutField[] = ["delivery_method", "payment_method"];
+
+function stepForField(field: CheckoutField, value: unknown) {
+  if (typeof value === "boolean") return null;
+  return CHOICE_FIELDS.includes(field) ? `field:${field}=${String(value)}` : `field:${field}`;
+}
+
+function listFields(errors: CheckoutErrors) {
+  return Object.keys(errors).join(",") || "form";
+}
 
 const EMPTY_VALUES: CheckoutValues = {
   first_name: "",
@@ -124,6 +135,8 @@ export function useCheckoutForm({ canUseBonuses }: { canUseBonuses: boolean }) {
         : { ...current, [field]: value },
     );
     clearError(field);
+    const step = stepForField(field, value);
+    if (step) trackCheckoutStep(step);
     if (field === "delivery_method") {
       clearError("city");
       clearError("delivery_point");
@@ -133,7 +146,11 @@ export function useCheckoutForm({ canUseBonuses }: { canUseBonuses: boolean }) {
 
   const setFields = (patch: Partial<CheckoutValues>) => {
     setEdits((current) => ({ ...current, ...patch }));
-    (Object.keys(patch) as CheckoutField[]).forEach(clearError);
+    (Object.keys(patch) as CheckoutField[]).forEach((field) => {
+      clearError(field);
+      const step = stepForField(field, patch[field]);
+      if (step && patch[field]) trackCheckoutStep(step);
+    });
   };
 
   const chooseAddress = (choice: AddressChoice) => {
@@ -162,11 +179,13 @@ export function useCheckoutForm({ canUseBonuses }: { canUseBonuses: boolean }) {
       rememberLastOrder(order);
       queryClient.invalidateQueries({ queryKey: cartQueryKey });
       if (isAuthenticated) queryClient.invalidateQueries({ queryKey: sessionQueryKey });
+      trackCheckoutStep(order.payment_url ? "pay_redirect" : "placed");
       if (order.payment_url) window.location.assign(order.payment_url);
       else router.push(routes.checkoutSuccess(order.number));
     },
     onError: (error) => {
       const parsed = parseCheckoutError(error);
+      trackCheckoutStep(`error:${parsed.items.length ? "stock" : listFields(parsed.fieldErrors)}`);
       setErrors(parsed.fieldErrors);
       setUnavailableItems(parsed.items);
       setFormMessage(parsed.message);
@@ -179,6 +198,8 @@ export function useCheckoutForm({ canUseBonuses }: { canUseBonuses: boolean }) {
     event.preventDefault();
     if (mutation.isPending || placedOrder) return;
     const validationErrors = validateCheckout(values);
+    trackCheckoutStep("submit");
+    if (Object.keys(validationErrors).length) trackCheckoutStep(`invalid:${listFields(validationErrors)}`);
     setErrors(validationErrors);
     setUnavailableItems([]);
     if (Object.keys(validationErrors).length) {
