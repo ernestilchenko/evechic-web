@@ -36,7 +36,6 @@ type ProductDetailsProps = {
   renderReviews?: (product: ProductDetail) => React.ReactNode;
 };
 
-/** The belt is the most common add-on in Instagram orders, so it is offered on every other product page. */
 const LOOK_ACCESSORY_SLUG = "reminets";
 
 const conditions = [

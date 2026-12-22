@@ -55,8 +55,6 @@ export function analyticsHeaders(): Record<string, string> {
 
 const sentSteps = new Set<string>();
 
-/** One checkout step ("field:phone", "submit", "invalid:phone,city", "pay_redirect"...), to see where people give up.
- * "field:*" steps are sent once per page load; the others every time they happen. */
 export function trackCheckoutStep(detail: string) {
   if (detail.startsWith("field:")) {
     if (sentSteps.has(detail)) return;

@@ -44,7 +44,6 @@ export const customerReviews: CustomerReview[] = [
   { name: "Юлія", text: "До речі, відбулась моя пропозиція у вашій кофтинці 😁🌸" },
 ];
 
-// Фото покупниць у речах EVECHIC з хайлайтів «reviews» (без ніків і переписок).
 export const customerPhotos: string[] = [
   "/reviews/review-3.jpg",
   "/reviews/review-2.jpg",

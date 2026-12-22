@@ -2,7 +2,6 @@
 
 import { useFestive } from "./useFestive";
 
-/** A thin row of gold dots along the bottom of the header, like a string of lights. */
 export function FestiveGarland() {
   const festive = useFestive();
   if (!festive) return null;

@@ -7,8 +7,6 @@ import { track } from "../services/track";
 const SCROLL_PX = 600;
 const DWELL_MS = 20000;
 
-/** Sends one "engaged" event per page the first time someone taps, scrolls past the first screen or stays 20 s.
- * Tells apart people who really looked at the product from those who left at once. */
 export function TrackEngagement({ productId }: { productId?: number }) {
   useEffect(() => {
     let sent = false;

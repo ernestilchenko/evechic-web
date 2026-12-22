@@ -13,7 +13,6 @@ import type { ProductDetail } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
-/** "Доповніть образ": one accessory (the belt) next to the buy button, added to the cart in one tap. */
 export function CompleteTheLook({ accessory }: { accessory: ProductDetail }) {
   const { addItem, cart } = useCart();
   const available = accessory.variants.filter((variant) => variant.stock > 0);

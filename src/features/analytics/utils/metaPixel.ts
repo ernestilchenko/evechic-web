@@ -47,8 +47,6 @@ function whenIdle(callback: () => void) {
   else window.addEventListener("load", run, { once: true });
 }
 
-/** The pixel script (~270 KB) loads after the page is shown and idle, so it doesn't slow the first screen on phones.
- * Events tracked before that wait in the fbq queue. */
 export function loadMetaPixel() {
   if (!fbq() || document.getElementById(SCRIPT_ID)) return;
   whenIdle(appendPixelScript);

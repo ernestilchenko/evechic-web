@@ -4,7 +4,6 @@ import { cn } from "@/lib/cn";
 
 import { useFestive } from "./useFestive";
 
-/** A small gold line-art fir tree with a star, set beside the wordmark during the holidays. */
 export function FestiveTree({ className }: { className?: string }) {
   const festive = useFestive();
   if (!festive) return null;
