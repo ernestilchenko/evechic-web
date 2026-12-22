@@ -28,6 +28,7 @@ import { ProductColorProvider } from "./ProductColorContext";
 import { ProductColorGallery } from "./ProductColorGallery";
 import { ProductPurchase } from "./ProductPurchase";
 import { PairedProducts } from "./PairedProducts";
+import { QuantitySaleNote } from "./QuantitySaleNote";
 import { SimilarProducts } from "./SimilarProducts";
 
 type ProductDetailsProps = {
@@ -37,6 +38,7 @@ type ProductDetailsProps = {
 };
 
 const LOOK_ACCESSORY_SLUG = "reminets";
+const LOOK_ACCESSORY_CATEGORY = "accessories";
 
 const conditions = [
   ["productPage.conditions.delivery", "productPage.conditions.deliveryText"],
@@ -108,6 +110,7 @@ export async function ProductDetails({ params, renderFavorite, renderReviews }: 
                   </Badge>
                 ) : null}
               </div>
+              {category.slug === LOOK_ACCESSORY_CATEGORY ? null : <QuantitySaleNote />}
               <a
                 href="#customer-reviews"
                 className="text-gold text-[12.5px] underline-offset-2 hover:underline"
