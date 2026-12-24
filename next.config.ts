@@ -16,7 +16,6 @@ const nextConfig: NextConfig = {
   output: "standalone",
   htmlLimitedBots: SEARCH_AND_AI_BOTS,
   cacheComponents: true,
-  partialPrefetching: true,
   poweredByHeader: false,
   images: {
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
