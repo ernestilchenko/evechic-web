@@ -19,6 +19,8 @@
   "colorSelected": "Колір — {name}",
   "size": "Розмір",
   "sizeGuide": "Таблиця розмірів",
+  "sizeChart": "Таблиця замірів",
+  "sizeChartHide": "Сховати заміри",
   "sizeUnavailable": "{size} — немає в наявності",
   "actions": {
     "addToCart": "Додати в кошик",

@@ -22,6 +22,7 @@ type FormState = {
   old_price: string;
   description: string;
   composition_care: string;
+  size_chart: string;
   status: ProductStatus;
   shipped_by_supplier: boolean;
   pairs_with: number[];
@@ -38,6 +39,7 @@ function initialState(product: Product | null): FormState {
     old_price: product?.old_price ?? "",
     description: product?.description ?? "",
     composition_care: product?.composition_care ?? "",
+    size_chart: product?.size_chart ?? "",
     status: product?.status ?? "draft",
     shipped_by_supplier: product?.shipped_by_supplier ?? false,
     pairs_with: product?.pairs_with ?? [],
@@ -99,6 +101,7 @@ export function ProductForm({ product }: { product: Product | null }) {
             old_price: form.old_price ? form.old_price : null,
             description: form.description,
             composition_care: form.composition_care,
+            size_chart: form.size_chart,
             shipped_by_supplier: form.shipped_by_supplier,
             pairs_with: form.pairs_with,
             ...(form.slug.trim() ? { slug: form.slug.trim() } : {}),
@@ -246,6 +249,22 @@ export function ProductForm({ product }: { product: Product | null }) {
               rows={4}
               value={form.composition_care}
               onChange={(event) => set({ composition_care: event.target.value })}
+            />
+          )}
+        </Field>
+        <Field
+          label={t("adminProducts.form.sizeChart")}
+          hint={t("adminProducts.form.sizeChartHint")}
+          error={errors.size_chart}
+          className="sm:col-span-2"
+        >
+          {(props) => (
+            <TextArea
+              {...props}
+              rows={5}
+              placeholder={t("adminProducts.form.sizeChartPlaceholder")}
+              value={form.size_chart}
+              onChange={(event) => set({ size_chart: event.target.value })}
             />
           )}
         </Field>

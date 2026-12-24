@@ -152,6 +152,7 @@ export async function ProductDetails({ params, renderFavorite, renderReviews }: 
                 fitVerdict={product.rating.fit}
                 variants={product.variants}
                 sizes={product.sizes}
+                sizeChart={product.size_chart}
                 favorite={renderFavorite?.(product)}
               />
 

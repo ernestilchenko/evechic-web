@@ -27,6 +27,7 @@ import { t, type MessageKey } from "@/lib/i18n";
 
 import { NotifyStock } from "./NotifyStock";
 import { useProductColor } from "./ProductColorContext";
+import { SizeChart } from "./SizeChart";
 
 type ProductPurchaseProps = {
   productId: number;
@@ -37,6 +38,7 @@ type ProductPurchaseProps = {
   fitVerdict?: "small" | "true_to_size" | "large" | null;
   variants: ProductVariant[];
   sizes: string[];
+  sizeChart?: string;
   favorite?: React.ReactNode;
 };
 
@@ -74,6 +76,7 @@ export function ProductPurchase({
   fitVerdict,
   variants,
   sizes,
+  sizeChart,
   favorite,
 }: ProductPurchaseProps) {
   const router = useRouter();
@@ -87,6 +90,8 @@ export function ProductPurchase({
   const [redirecting, setRedirecting] = useState(false);
   const [showBar, setShowBar] = useState(false);
   const [contactHint, setContactHint] = useState(false);
+  const [chartOpen, setChartOpen] = useState(false);
+  const chartId = useId();
   const actionsRef = useRef<HTMLDivElement>(null);
   const sizesRef = useRef<HTMLDivElement>(null);
 
@@ -222,10 +227,23 @@ export function ProductPurchase({
             >
               {t("productPage.size")}
             </p>
-            <Link href={routes.sizeGuide} className="text-gold hover:text-ink -my-2 py-2 text-[12px]">
-              {t("productPage.sizeGuide")}
-            </Link>
+            {sizeChart ? (
+              <button
+                type="button"
+                aria-expanded={chartOpen}
+                aria-controls={chartId}
+                onClick={() => setChartOpen((open) => !open)}
+                className="text-gold hover:text-ink -my-2 py-2 text-[12px]"
+              >
+                {t(chartOpen ? "productPage.sizeChartHide" : "productPage.sizeChart")}
+              </button>
+            ) : (
+              <Link href={routes.sizeGuide} className="text-gold hover:text-ink -my-2 py-2 text-[12px]">
+                {t("productPage.sizeGuide")}
+              </Link>
+            )}
           </div>
+          {sizeChart && chartOpen ? <SizeChart id={chartId} chart={sizeChart} /> : null}
           <div role="group" aria-labelledby={sizeLabelId} className="flex flex-wrap gap-2">
             {sizeVariants.map((variant) => (
               <SizeChip

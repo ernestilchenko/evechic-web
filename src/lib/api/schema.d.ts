@@ -2798,6 +2798,7 @@ export interface components {
             readonly search_title: string;
             readonly description: string;
             readonly composition_care: string;
+            readonly size_chart: string;
             /** Format: decimal */
             readonly price: string;
             /** Format: decimal */
@@ -3195,9 +3196,11 @@ export interface components {
          *     * `add_to_cart` - Add to cart
          *     * `checkout_start` - Checkout started
          *     * `contact` - Contact via Direct
+         *     * `engaged` - Engaged with the page
+         *     * `checkout_step` - Checkout step
          * @enum {string}
          */
-        CollectKindEnum: "page_view" | "product_view" | "add_to_cart" | "checkout_start" | "contact";
+        CollectKindEnum: "page_view" | "product_view" | "add_to_cart" | "checkout_start" | "contact" | "engaged" | "checkout_step";
         CollectRequest: {
             /** Format: uuid */
             session_id: string;
@@ -3219,6 +3222,8 @@ export interface components {
             /** @default  */
             fbclid: string;
             product_id?: number | null;
+            /** @default  */
+            detail: string;
         };
         Color: {
             readonly id: number;
@@ -3894,6 +3899,7 @@ export interface components {
             sku?: string;
             description?: string;
             composition_care?: string;
+            size_chart?: string;
             /** Format: decimal */
             price?: string;
             /** Format: decimal */
@@ -4022,6 +4028,7 @@ export interface components {
             readonly search_title: string;
             readonly description: string;
             readonly composition_care: string;
+            readonly size_chart: string;
             readonly category: components["schemas"]["ProductCategory"];
             readonly images: components["schemas"]["ProductImage"][];
             readonly variants: components["schemas"]["ProductVariant"][];
@@ -4107,6 +4114,7 @@ export interface components {
             sku: string;
             description?: string;
             composition_care?: string;
+            size_chart?: string;
             /** Format: decimal */
             price: string;
             /** Format: decimal */
