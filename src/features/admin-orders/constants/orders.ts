@@ -1,6 +1,23 @@
 import type { OrderStatus } from "@/features/admin";
 
-import type { DeliveryMethod, OrderTab, PaymentMethod } from "../types";
+import type { DeliveryMethod, OrderGroup, OrderQueue, OrderTab, PaymentMethod } from "../types";
+
+export const ORDER_GROUPS: OrderGroup[] = ["action", "progress", "closed", "all"];
+
+export const GROUP_QUEUES: Record<OrderGroup, OrderQueue[]> = {
+  action: [
+    "to_pack",
+    "needs_waybill",
+    "not_handed",
+    "awaiting_payment",
+    "at_branch_long",
+    "refused",
+    "return_requested",
+  ],
+  progress: ["in_transit", "at_branch"],
+  closed: ["received", "cancelled", "returned"],
+  all: [],
+};
 
 export const ORDER_TABS: OrderTab[] = [
   "all",

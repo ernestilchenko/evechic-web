@@ -12,29 +12,35 @@ import {
   ErrorBlock,
   formatShortDate,
   LoadingBlock,
-  OrderStatusChip,
   Pagination,
   RowMenu,
   SearchField,
   useUrlState,
 } from "@/features/admin";
 import { routes } from "@/data/routes";
+import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
 import { t, tPlural } from "@/lib/i18n";
 
-import { ORDER_TABS, ORDER_TRANSITIONS } from "../constants/orders";
+import { GROUP_QUEUES, ORDER_GROUPS, ORDER_TRANSITIONS } from "../constants/orders";
 import { useOrders } from "../hooks/useOrders";
-import type { OrderTab } from "../types";
+import type { OrderGroup, OrderQueue } from "../types";
+import { MoneyText, NextAction, StageChip } from "./StageParts";
 import { useStatusFlow } from "./useStatusFlow";
 
 export function OrdersList() {
   const url = useUrlState();
-  const tab = (ORDER_TABS as string[]).includes(url.get("status")) ? (url.get("status") as OrderTab) : "all";
+  const group = (ORDER_GROUPS as string[]).includes(url.get("group"))
+    ? (url.get("group") as OrderGroup)
+    : "action";
+  const queue = (GROUP_QUEUES[group] as string[]).includes(url.get("queue"))
+    ? (url.get("queue") as OrderQueue)
+    : "";
   const q = url.get("q");
   const page = url.getNumber("page", 1);
-  const { data, error, isLoading, isFetching, refetch } = useOrders({ status: tab, q, page });
+  const { data, error, isLoading, isFetching, refetch } = useOrders({ group, queue, q, page });
   const statusFlow = useStatusFlow();
-  const counts = data?.data.counts ?? {};
+  const counts = data?.data.queue_counts ?? {};
   const orders = data?.data.items ?? [];
 
   return (
@@ -52,14 +58,34 @@ export function OrdersList() {
         <Tabs
           label={t("adminOrders.tabsLabel")}
           controls="orders-table"
-          value={tab}
-          onChange={(value) => url.set({ status: value === "all" ? null : value })}
-          items={ORDER_TABS.map((value) => ({
+          value={group}
+          onChange={(value) => url.set({ group: value === "action" ? null : value, queue: null })}
+          items={ORDER_GROUPS.map((value) => ({
             value,
-            label: t(`adminOrders.tabs.${value}`),
+            label: t(`adminOrders.groups.${value}`),
             count: counts[value],
           }))}
         />
+        {q ? null : (
+          <p className="text-muted -mt-2 mb-3 text-[12px]">{t(`adminOrders.groupHint.${group}`)}</p>
+        )}
+        {GROUP_QUEUES[group].length > 0 && !q ? (
+          <div role="group" aria-label={t("adminOrders.queuesLabel")} className="mb-4 flex flex-wrap gap-2">
+            <QueueChip active={!queue} onClick={() => url.set({ queue: null })}>
+              {t("adminOrders.allInGroup")} · {counts[group] ?? 0}
+            </QueueChip>
+            {GROUP_QUEUES[group].map((value) => (
+              <QueueChip
+                key={value}
+                active={queue === value}
+                muted={!counts[value]}
+                onClick={() => url.set({ queue: value })}
+              >
+                {t(`adminOrders.queues.${value}`)} · {counts[value] ?? 0}
+              </QueueChip>
+            ))}
+          </div>
+        ) : null}
         <section
           id="orders-table"
           aria-busy={isFetching}
@@ -76,14 +102,12 @@ export function OrdersList() {
               <THead>
                 <tr>
                   <Th>{t("adminOrders.col.number")}</Th>
-                  <Th>{t("adminOrders.col.date")}</Th>
                   <Th>{t("adminOrders.col.customer")}</Th>
-                  <Th>{t("adminOrders.col.phone")}</Th>
-                  <Th>{t("adminOrders.col.qty")}</Th>
+                  <Th>{t("adminOrders.col.items")}</Th>
                   <Th>{t("adminOrders.col.total")}</Th>
-                  <Th>{t("adminOrders.col.payment")}</Th>
-                  <Th>{t("adminOrders.col.delivery")}</Th>
-                  <Th>{t("adminOrders.col.status")}</Th>
+                  <Th>{t("adminOrders.col.money")}</Th>
+                  <Th>{t("adminOrders.col.stage")}</Th>
+                  <Th>{t("adminOrders.col.next")}</Th>
                   <Th>
                     <span className="sr-only">{t("adminOrders.col.actions")}</span>
                   </Th>
@@ -92,27 +116,33 @@ export function OrdersList() {
               <TBody>
                 {orders.map((order) => (
                   <Tr key={order.number}>
-                    <Td className="font-semibold">
-                      <Link href={routes.admin.order(order.number)} className="hover:text-gold">
+                    <Td className="whitespace-nowrap">
+                      <Link href={routes.admin.order(order.number)} className="hover:text-gold font-semibold">
                         {order.number}
                       </Link>
+                      <span className="text-muted block text-[11px]">
+                        {formatShortDate(order.created_at)}
+                      </span>
                     </Td>
-                    <Td className="whitespace-nowrap">{formatShortDate(order.created_at)}</Td>
-                    <Td className="min-w-[140px]">{order.customer_name}</Td>
-                    <Td className="whitespace-nowrap">{order.phone}</Td>
-                    <Td>{order.items_count}</Td>
+                    <Td className="min-w-[150px]">
+                      {order.customer_name}
+                      <span className="text-muted block text-[11px] whitespace-nowrap">{order.phone}</span>
+                    </Td>
+                    <Td className="min-w-[140px]">
+                      {order.items_preview}
+                      <span className="text-muted block text-[11px]">
+                        {tPlural("adminOrders.itemsCount", order.items_count)}
+                      </span>
+                    </Td>
                     <Td className="whitespace-nowrap">{formatPrice(order.total)}</Td>
-                    <Td className="whitespace-nowrap">
-                      {t(`adminOrders.payment.${order.payment_method}`)}
-                      {order.payment_status === "paid" ? (
-                        <span className="text-admin-success block text-[10.5px]">
-                          {t("adminOrders.paymentStatus.paid")}
-                        </span>
-                      ) : null}
+                    <Td className="min-w-[150px] text-[12.5px]">
+                      <MoneyText text={order.money.text} state={order.money.state} />
                     </Td>
-                    <Td className="min-w-[140px]">{order.delivery_summary}</Td>
+                    <Td className="min-w-[170px]">
+                      <StageChip stage={order.stage} />
+                    </Td>
                     <Td>
-                      <OrderStatusChip status={order.status} />
+                      <NextAction order={order} onStatus={statusFlow.request} />
                     </Td>
                     <Td className="text-right">
                       <RowMenu
@@ -146,5 +176,32 @@ export function OrdersList() {
       </AdminPageBody>
       {statusFlow.dialog}
     </>
+  );
+}
+
+function QueueChip({
+  active,
+  muted,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  muted?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        "rounded-full border px-3 py-1.5 text-[12px] transition-colors",
+        active ? "border-ink bg-ink text-white" : "border-admin-line hover:border-ink bg-white",
+        muted && !active && "text-muted",
+      )}
+    >
+      {children}
+    </button>
   );
 }

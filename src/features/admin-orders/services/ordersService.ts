@@ -13,9 +13,15 @@ import type {
   ProductRow,
 } from "../types";
 
-export function fetchOrders({ status, q, page }: OrderListParams) {
+export function fetchOrders({ group, queue, q, page }: OrderListParams) {
   return adminFetchPage<OrderListResult>("orders", {
-    query: { status: status === "all" ? undefined : status, q, page, page_size: ORDERS_PAGE_SIZE },
+    query: {
+      group: queue || q || group === "all" ? undefined : group,
+      queue: queue && !q ? queue : undefined,
+      q,
+      page,
+      page_size: ORDERS_PAGE_SIZE,
+    },
   });
 }
 

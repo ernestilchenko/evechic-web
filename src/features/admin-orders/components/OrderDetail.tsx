@@ -9,7 +9,6 @@ import {
   ErrorBlock,
   formatDateTime,
   LoadingBlock,
-  OrderStatusChip,
   Panel,
   StatusChip,
   Thumb,
@@ -20,12 +19,13 @@ import { t } from "@/lib/i18n";
 
 import { ORDER_TRANSITIONS } from "../constants/orders";
 import { useOrder } from "../hooks/useOrders";
-import type { AdminOrder } from "../types";
+import type { AdminOrder, ChipToneName, TimelineItem } from "../types";
 import { OrderContactForm } from "./OrderContactForm";
 import { OrderInvoices } from "./OrderInvoices";
 import { OrderNotesForm } from "./OrderNotesForm";
 import { OrderReceipts } from "./OrderReceipts";
 import { OrderWaybill } from "./OrderWaybill";
+import { MoneyText, NextAction, StageChip } from "./StageParts";
 import { useStatusFlow } from "./useStatusFlow";
 
 function TotalsRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
@@ -133,32 +133,93 @@ function OrderItems({ order }: { order: AdminOrder }) {
   );
 }
 
-function OrderAttribution({ attribution }: { attribution: AdminOrder["attribution"] }) {
-  if (!attribution) return null;
-  const paid = attribution.paid_channel;
+function NowPanel({
+  order,
+  onStatus,
+}: {
+  order: AdminOrder;
+  onStatus: (number: number, status: "packed" | "returned") => void;
+}) {
   return (
-    <Panel title={t("adminOrders.detail.attribution")} titleId="order-attribution">
-      <dl className="grid grid-cols-1 gap-3 text-[12.5px] sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <dt className="text-muted">{t("adminOrders.detail.attributionPaid")}</dt>
-          <dd className={paid ? "font-semibold" : undefined}>
-            {paid === "google_ads"
-              ? t("adminOrders.detail.paidGoogle")
-              : paid === "meta_ads"
-                ? t("adminOrders.detail.paidMeta", { campaign: attribution.paid_campaign || "—" })
-                : t("adminOrders.detail.paidNone")}
-          </dd>
+    <Panel title={t("adminOrders.detail.now")} titleId="order-now">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <StatusChip tone={order.stage.tone as ChipToneName} className="w-fit text-[11px]">
+            {order.stage.label}
+          </StatusChip>
+          {order.stage.detail ? <p className="text-[13px]">{order.stage.detail}</p> : null}
+          <p className="text-muted text-[12px]">
+            {order.first_name} {order.last_name} · {order.phone} ·{" "}
+            {order.admin_delivery_summary || order.delivery_summary}
+          </p>
         </div>
-        <div className="flex flex-col gap-1">
-          <dt className="text-muted">{t("adminOrders.detail.attributionVisit")}</dt>
-          <dd>
-            {attribution.source} · {attribution.landing_path || "/"}
-          </dd>
-        </div>
-        <div className="flex flex-col gap-1">
-          <dt className="text-muted">{t("adminOrders.detail.attributionVisits")}</dt>
-          <dd>{attribution.visits}</dd>
-        </div>
+        <NextAction order={order} onStatus={onStatus} />
+      </div>
+    </Panel>
+  );
+}
+
+function MoneyPanel({ order }: { order: AdminOrder }) {
+  const hasDetails = order.invoices.length > 0 || order.fiscal_receipts.length > 0;
+  return (
+    <Panel title={t("adminOrders.detail.money")} titleId="order-money">
+      <ul className="flex flex-col gap-2.5 text-[13px]">
+        {order.money.map((row) => (
+          <li key={row.label} className="flex items-baseline justify-between gap-4">
+            <span className="flex flex-col">
+              <MoneyText text={row.label} state={row.state} />
+              {row.at ? <span className="text-muted pl-5 text-[11px]">{formatDateTime(row.at)}</span> : null}
+            </span>
+            <span className="font-semibold whitespace-nowrap">{formatPrice(row.amount)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="border-admin-row mt-3 flex justify-between border-t pt-3 text-[12.5px]">
+        <span className="text-muted">{t("adminOrders.detail.moneyTotal")}</span>
+        <span className="font-semibold">{formatPrice(order.total)}</span>
+      </div>
+      {hasDetails ? (
+        <details className="mt-3 text-[12.5px]">
+          <summary className="text-muted hover:text-ink cursor-pointer">
+            {t("adminOrders.detail.moneyDetails")}
+          </summary>
+          <div className="mt-3 flex flex-col gap-3">
+            <OrderInvoices invoices={order.invoices} />
+            <OrderReceipts receipts={order.fiscal_receipts} />
+          </div>
+        </details>
+      ) : null}
+    </Panel>
+  );
+}
+
+function TimelinePanel({ items }: { items: TimelineItem[] }) {
+  return (
+    <Panel title={t("adminOrders.detail.timeline")} titleId="order-timeline">
+      <ol className="border-admin-line flex flex-col gap-3 border-l pl-4 text-[12.5px]">
+        {items.map((item, index) => (
+          <li key={`${item.at}-${index}`} className="relative">
+            <span aria-hidden="true" className="bg-gold absolute top-1.5 -left-[21px] h-2 w-2 rounded-full" />
+            <span className="text-muted mr-2 whitespace-nowrap">{formatDateTime(item.at)}</span>
+            <span>{item.text}</span>
+            {item.actor ? <span className="text-muted"> · {item.actor}</span> : null}
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  );
+}
+
+function SourcePanel({ lines }: { lines: AdminOrder["source"] }) {
+  return (
+    <Panel title={t("adminOrders.detail.source")} titleId="order-source">
+      <dl className="flex flex-col gap-2.5 text-[12.5px]">
+        {lines.map((line) => (
+          <div key={line.label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+            <dt className="text-muted sm:w-[150px] sm:shrink-0">{line.label}</dt>
+            <dd>{line.value}</dd>
+          </div>
+        ))}
       </dl>
     </Panel>
   );
@@ -189,7 +250,7 @@ export function OrderDetail({ number }: { number: number }) {
         back={back}
         meta={
           <>
-            <OrderStatusChip status={order.status} />
+            <StageChip stage={order.stage} withDetail={false} />
             <span className="text-placeholder text-[11.5px]">{formatDateTime(order.created_at)}</span>
           </>
         }
@@ -197,7 +258,7 @@ export function OrderDetail({ number }: { number: number }) {
         {transitions.map((status) => (
           <AdminButton
             key={status}
-            variant={status === "cancelled" || status === "returned" ? "danger" : "primary"}
+            variant={status === "cancelled" || status === "returned" ? "danger" : "outline"}
             disabled={statusFlow.isPending}
             onClick={() => statusFlow.request(order.number, status)}
           >
@@ -213,44 +274,11 @@ export function OrderDetail({ number }: { number: number }) {
         ) : null}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex min-w-0 flex-col gap-4">
+            <NowPanel order={order} onStatus={statusFlow.request} />
+            <MoneyPanel order={order} />
             <OrderItems order={order} />
-            <Panel title={t("adminOrders.detail.payment")} titleId="order-payment">
-              <dl className="grid grid-cols-1 gap-3 text-[12.5px] sm:grid-cols-2">
-                <div className="flex flex-col gap-1">
-                  <dt className="text-muted">{t("adminOrders.detail.paymentMethod")}</dt>
-                  <dd>{t(`adminOrders.payment.${order.payment_method}`)}</dd>
-                </div>
-                <div className="flex flex-col items-start gap-1">
-                  <dt className="text-muted">{t("adminOrders.detail.paymentStatus")}</dt>
-                  <dd>
-                    <StatusChip
-                      tone={
-                        order.payment_status === "paid"
-                          ? "success"
-                          : order.payment_status === "failed"
-                            ? "danger"
-                            : order.payment_status === "refunded"
-                              ? "violet"
-                              : "neutral"
-                      }
-                    >
-                      {t(`adminOrders.paymentStatus.${order.payment_status}`)}
-                    </StatusChip>
-                  </dd>
-                </div>
-              </dl>
-              {order.payment_method === "cod" && Number(order.prepayment) > 0 ? (
-                <p className="text-[12.5px]">
-                  {t(order.prepaid ? "adminOrders.detail.prepaid" : "adminOrders.detail.prepaymentDue", {
-                    amount: formatPrice(order.prepayment),
-                    rest: formatPrice(Number(order.total) - Number(order.prepayment)),
-                  })}
-                </p>
-              ) : null}
-              <OrderInvoices invoices={order.invoices} />
-              <OrderReceipts receipts={order.fiscal_receipts} />
-            </Panel>
-            <OrderAttribution attribution={order.attribution} />
+            <TimelinePanel items={order.timeline} />
+            <SourcePanel lines={order.source} />
           </div>
           <div className="flex min-w-0 flex-col gap-4">
             {order.user_id ? (

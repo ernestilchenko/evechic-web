@@ -188,9 +188,12 @@ function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   );
 }
 
+const SOURCE_KEYS = ["ig", "instagram", "meta", "facebook", "google", "google_ads", "direct"];
+
 function breakdownLabel(kind: "sources" | "devices" | "countries" | "browsers", key: string) {
   if (!key) return t("adminAnalytics.unknown");
-  if (kind === "sources" && key === "direct") return t("adminAnalytics.direct");
+  if (kind === "sources" && SOURCE_KEYS.includes(key))
+    return t(`adminAnalytics.sourceLabels.${key}` as MessageKey);
   if (kind === "devices") return t(`adminAnalytics.device.${key}` as MessageKey);
   return key;
 }

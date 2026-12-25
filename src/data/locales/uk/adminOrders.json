@@ -25,7 +25,11 @@
     "payment": "Оплата",
     "delivery": "Доставка",
     "status": "Статус",
-    "actions": "Дії"
+    "actions": "Дії",
+    "items": "Товари",
+    "money": "Гроші",
+    "stage": "Етап",
+    "next": "Що зробити"
   },
   "payment": {
     "card": "Картка",
@@ -114,7 +118,17 @@
     "returnReason": "Причина повернення",
     "supplierItem": "📦 Відправляє постачальник",
     "quantity": "Знижка за кількість",
-    "giftCard": "Сертифікат {code}"
+    "giftCard": "Сертифікат {code}",
+    "now": "Зараз",
+    "money": "Гроші",
+    "moneyTotal": "Сума замовлення",
+    "moneyDetails": "Рахунки та чеки",
+    "timeline": "Шлях замовлення",
+    "source": "Звідки прийшла",
+    "otherActions": "Інші дії",
+    "atBranchSince": "У відділенні з {date}",
+    "freeUntil": "Безкоштовне зберігання до {date}",
+    "receivedAt": "Отримано {date}"
   },
   "invoice": {
     "id": "Рахунок",
@@ -212,5 +226,44 @@
     "amount": "Сума",
     "created": "Створено",
     "retryHint": "Чек з помилкою буде повторено автоматично протягом години."
+  },
+  "groups": {
+    "action": "Потрібна дія",
+    "progress": "В дорозі",
+    "closed": "Закриті",
+    "all": "Усі"
+  },
+  "queues": {
+    "to_pack": "Зібрати",
+    "needs_waybill": "Створити ТТН",
+    "not_handed": "Віднести на пошту",
+    "awaiting_payment": "Чекають оплату",
+    "at_branch_long": "Довго у відділенні",
+    "refused": "Відмови",
+    "return_requested": "Повернення від клієнток",
+    "in_transit": "В дорозі",
+    "at_branch": "У відділенні",
+    "received": "Отримані",
+    "cancelled": "Скасовані",
+    "returned": "Повернені"
+  },
+  "queuesLabel": "Черги",
+  "allInGroup": "Усі",
+  "nextAction": {
+    "packed": "Зібрано",
+    "waybill": "Створити ТТН",
+    "returned": "Повернення отримано"
+  },
+  "groupHint": {
+    "action": "Замовлення, з якими треба щось зробити. Найстаріші зверху.",
+    "progress": "Посилки в Новій пошті. Нагадування про відділення надсилаються автоматично.",
+    "closed": "Отримані, скасовані й повернені замовлення.",
+    "all": "Усі замовлення, нові зверху."
+  },
+  "itemsCount": {
+    "one": "{count} шт.",
+    "few": "{count} шт.",
+    "many": "{count} шт.",
+    "other": "{count} шт."
   }
 }

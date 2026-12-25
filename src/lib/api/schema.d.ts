@@ -2727,6 +2727,22 @@ export interface components {
             readonly can_cancel: boolean;
             readonly can_return: boolean;
             readonly return_deadline: string | null;
+            readonly stage: components["schemas"]["OrderStage"];
+            readonly money: components["schemas"]["MoneyRow"][];
+            readonly timeline: components["schemas"]["TimelineItem"][];
+            readonly source: components["schemas"]["LabelValue"][];
+            /** Format: decimal */
+            readonly cod_amount: string;
+            /** Format: date-time */
+            readonly prepaid_at: string | null;
+            /** Format: date-time */
+            readonly arrived_at: string | null;
+            /** Format: date-time */
+            readonly paid_storage_from: string | null;
+            /** Format: date-time */
+            readonly received_at: string | null;
+            /** Format: date-time */
+            readonly refused_at: string | null;
             readonly attribution: components["schemas"]["OrderAttribution"] | null;
             readonly user_id: number | null;
             readonly manager_note: string;
@@ -2748,16 +2764,23 @@ export interface components {
             readonly phone: string;
             /** @default 0 */
             readonly items_count: number;
+            readonly items_preview: string;
             /** Format: decimal */
             readonly total: string;
             readonly payment_method: components["schemas"]["PaymentMethodEnum"];
             readonly payment_status: components["schemas"]["PaymentStatusEnum"];
+            readonly money: components["schemas"]["MoneyLine"];
             readonly delivery_summary: string;
+            readonly tracking_number: string;
             readonly status: components["schemas"]["OrderStatusEnum"];
+            readonly stage: components["schemas"]["OrderStage"];
         };
         AdminOrderListResponse: {
             items: components["schemas"]["AdminOrderList"][];
             counts: {
+                [key: string]: number;
+            };
+            queue_counts: {
                 [key: string]: number;
             };
         };
@@ -3529,6 +3552,10 @@ export interface components {
          * @enum {string}
          */
         InvoiceStatusEnum: "created" | "processing" | "hold" | "success" | "failure" | "reversed" | "expired";
+        LabelValue: {
+            label: string;
+            value: string;
+        };
         LoginCodeRequestRequest: {
             /** Format: email */
             email: string;
@@ -3569,6 +3596,18 @@ export interface components {
             previous: string;
             /** Format: double */
             delta_percent: number | null;
+        };
+        MoneyLine: {
+            text: string;
+            state: string;
+        };
+        MoneyRow: {
+            label: string;
+            /** Format: decimal */
+            amount: string;
+            state: string;
+            /** Format: date-time */
+            at: string | null;
         };
         MonobankInvoice: {
             readonly id: number;
@@ -3708,6 +3747,13 @@ export interface components {
         };
         OrderReturnRequest: {
             reason: string;
+        };
+        OrderStage: {
+            code: string;
+            label: string;
+            detail: string;
+            tone: string;
+            action: string;
         };
         /**
          * @description * `new` - New
@@ -4377,6 +4423,13 @@ export interface components {
             /** Format: email */
             email: string;
             welcome_promo_sent: boolean;
+        };
+        TimelineItem: {
+            /** Format: date-time */
+            at: string;
+            text: string;
+            actor: string;
+            kind: string;
         };
         TokenRefreshRequest: {
             refresh: string;
@@ -6068,6 +6121,12 @@ export interface operations {
             query?: {
                 date_from?: string;
                 date_to?: string;
+                /**
+                 * @description * `action` - action
+                 *     * `progress` - progress
+                 *     * `closed` - closed
+                 */
+                group?: "action" | "progress" | "closed";
                 page?: number;
                 page_size?: number;
                 /**
@@ -6077,6 +6136,21 @@ export interface operations {
                  */
                 payment_method?: "card" | "cod" | "parts";
                 q?: string;
+                /**
+                 * @description * `to_pack` - to_pack
+                 *     * `needs_waybill` - needs_waybill
+                 *     * `not_handed` - not_handed
+                 *     * `awaiting_payment` - awaiting_payment
+                 *     * `at_branch_long` - at_branch_long
+                 *     * `refused` - refused
+                 *     * `return_requested` - return_requested
+                 *     * `in_transit` - in_transit
+                 *     * `at_branch` - at_branch
+                 *     * `received` - received
+                 *     * `cancelled` - cancelled
+                 *     * `returned` - returned
+                 */
+                queue?: "to_pack" | "needs_waybill" | "not_handed" | "awaiting_payment" | "at_branch_long" | "refused" | "return_requested" | "in_transit" | "at_branch" | "received" | "cancelled" | "returned";
                 /**
                  * @description * `new` - New
                  *     * `packed` - Packed

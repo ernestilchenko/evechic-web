@@ -68,8 +68,21 @@
     "guests": "Гості"
   },
   "recent": "Останні візити",
-  "device": { "mobile": "Телефон", "tablet": "Планшет", "desktop": "Компʼютер" },
+  "device": {
+    "mobile": "Телефон",
+    "tablet": "Планшет",
+    "desktop": "Компʼютер"
+  },
   "direct": "Прямий захід",
   "unknown": "Невідомо",
-  "yes": "Так"
+  "yes": "Так",
+  "sourceLabels": {
+    "ig": "Instagram — профіль/сторіс",
+    "instagram": "Instagram",
+    "meta": "Реклама Meta",
+    "facebook": "Facebook",
+    "google": "Пошук Google",
+    "google_ads": "Реклама Google",
+    "direct": "Прямий захід"
+  }
 }

@@ -60,6 +60,21 @@ export function OrderWaybill({ order }: { order: AdminOrder }) {
               <dt className="text-muted text-[11px] font-semibold">{t("adminOrders.waybill.status")}</dt>
               <dd>
                 {order.tracking_status || (order.np_document_ref ? t("adminOrders.waybill.notSent") : "—")}
+                {order.arrived_at ? (
+                  <span className="block pt-1 text-[12px]">
+                    {t("adminOrders.detail.atBranchSince", { date: formatDateTime(order.arrived_at) })}
+                  </span>
+                ) : null}
+                {order.paid_storage_from && !order.received_at ? (
+                  <span className="text-admin-warn block text-[12px]">
+                    {t("adminOrders.detail.freeUntil", { date: formatDateTime(order.paid_storage_from) })}
+                  </span>
+                ) : null}
+                {order.received_at ? (
+                  <span className="text-admin-success block text-[12px]">
+                    {t("adminOrders.detail.receivedAt", { date: formatDateTime(order.received_at) })}
+                  </span>
+                ) : null}
                 {order.tracking_updated_at ? (
                   <span className="text-muted block pt-1 text-[11px]">
                     {t("adminOrders.waybill.updated", { time: formatDateTime(order.tracking_updated_at) })}
