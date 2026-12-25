@@ -14,16 +14,25 @@ export function formatPercent(value: number) {
   return `${percentFormatter.format(value)}%`;
 }
 
+const SHOP_TIME_ZONE = "Europe/Kyiv";
+
 export function formatShortDate(value: string | null | undefined) {
   if (!value) return EMPTY_VALUE;
-  return new Intl.DateTimeFormat("uk-UA", { day: "2-digit", month: "2-digit", year: "2-digit" }).format(
-    new Date(value),
-  );
+  return new Intl.DateTimeFormat("uk-UA", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    timeZone: SHOP_TIME_ZONE,
+  }).format(new Date(value));
 }
 
 export function formatDateTime(value: string | null | undefined) {
   if (!value) return EMPTY_VALUE;
-  return new Intl.DateTimeFormat("uk-UA", { dateStyle: "short", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat("uk-UA", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: SHOP_TIME_ZONE,
+  }).format(new Date(value));
 }
 
 export function formatDayLabel(value: string) {
