@@ -17,7 +17,8 @@ export async function generateStaticParams() {
     : [{ slug: STATIC_PARAMS_PLACEHOLDER }];
 }
 
-export function generateMetadata({ params }: PageProps<"/product/[slug]">) {
+export async function generateMetadata({ params, searchParams }: PageProps<"/product/[slug]">) {
+  await searchParams;
   return buildProductMetadata(params);
 }
 
