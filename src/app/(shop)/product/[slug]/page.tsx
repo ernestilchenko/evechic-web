@@ -6,6 +6,7 @@ import {
   ProductDetails,
   ProductDetailsSkeleton,
 } from "@/features/catalog";
+import { RequestTimeMarker } from "@/components/layout/RequestTimeMarker";
 import { STATIC_PARAMS_PLACEHOLDER } from "@/lib/staticParams";
 import { FavoriteButton } from "@/features/favorites";
 import { ProductReviews } from "@/features/reviews";
@@ -22,18 +23,23 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/pro
   return buildProductMetadata(params);
 }
 
-export default function ProductPage({ params }: PageProps<"/product/[slug]">) {
+export default function ProductPage({ params, searchParams }: PageProps<"/product/[slug]">) {
   return (
-    <Suspense fallback={<ProductDetailsSkeleton />}>
-      <ProductDetails
-        params={params}
-        renderFavorite={(product) => <FavoriteButton productId={product.id} productSlug={product.slug} />}
-        renderReviews={(product) => (
-          <Suspense fallback={null}>
-            <ProductReviews slug={product.slug} sizes={product.sizes} />
-          </Suspense>
-        )}
-      />
-    </Suspense>
+    <>
+      <Suspense fallback={null}>
+        <RequestTimeMarker searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={<ProductDetailsSkeleton />}>
+        <ProductDetails
+          params={params}
+          renderFavorite={(product) => <FavoriteButton productId={product.id} productSlug={product.slug} />}
+          renderReviews={(product) => (
+            <Suspense fallback={null}>
+              <ProductReviews slug={product.slug} sizes={product.sizes} />
+            </Suspense>
+          )}
+        />
+      </Suspense>
+    </>
   );
 }
